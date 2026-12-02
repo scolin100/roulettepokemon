@@ -31,7 +31,7 @@ Les formes alternatives ne sont pas tirées directement : quand un Pokémon est 
 
 Le Pokédex contient les Pokémon et toutes leurs formes.
 
-Les **méga** (et Primo / Sacha) ne sont pas tirées directement : quand le Pokémon tiré a une méga, il a **10 % de chance de méga-évoluer** au résultat (la carte se retourne et révèle la méga). Un shiny ne méga-évolue que si la méga existe en shiny. Avec le filtre Pokémon Champions, seule une méga autorisée dans le règlement coché peut sortir (ex. Raichu est autorisé dès M-A, mais ses Méga X / Y seulement à partir de M-B). Les méga obtenues sont rangées dans le **💠 Méga Dex** (case à cocher dans le Pokédex).
+Les **méga** (et Primo / Sacha) ne sont pas tirées directement : quand le Pokémon tiré a une méga, il a **10 % de chance de méga-évoluer** au résultat (la carte se retourne et révèle la méga). Un shiny ne méga-évolue que si la méga existe en shiny. Avec le filtre Pokémon Champions, seule une méga autorisée dans le règlement coché peut sortir (ex. Raichu est autorisé dès M-A, mais ses Méga X / Y seulement à partir de M-B ; Méga-Latias, Méga-Latios, Méga-Heatran et Méga-Nigirigon seulement en M-D). Les méga obtenues sont rangées dans le **💠 Méga Dex** (case à cocher dans le Pokédex).
 
 ## 2. Ajouter la roulette dans OBS
 
@@ -63,7 +63,7 @@ Exemple : `file:///D:/scene%20OBS/roulette/index.html?overlay&cache=1&duree=8`
 | `auto=1` | Lance **un** tirage automatique 1 seconde après le chargement |
 | `boucle=1` | Avec `auto`, relance le tirage en boucle |
 | `gen=1,2,7` | Limite aux générations indiquées |
-| `champions=1` | Filtre Pokémon Champions, règlement M-C (sans Méga). `champions=ma` : règlement M-A (premier format) ; `champions=mb` : règlement M-B ; on peut en combiner plusieurs (`champions=mc,mb`) |
+| `champions=1` | Filtre Pokémon Champions, règlement M-C (sans Méga). `champions=ma` : règlement M-A (premier format) ; `champions=mb` : règlement M-B ; `champions=md` : règlement M-D (en cours depuis le 2 décembre 2026) ; on peut en combiner plusieurs (`champions=mc,mb`) |
 | `retirer=1` | Un Pokémon tiré ne ressort plus |
 | `son=1` | Active le son (coupé par défaut) |
 | `theme=rouge` | Thème : `default`, `rouge`, `vert`, `violet`, `jaune`, `rose`, `turquoise` |

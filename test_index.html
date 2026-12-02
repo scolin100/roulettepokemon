@@ -1107,7 +1107,7 @@ async function spin(forceId) {
   // méga-évolution : 10 % de chance si le gagnant a une méga autorisée (avec le filtre Champions : seulement les méga de ce règlement)
   {
     // méga ET gigamax (Florizarre…) : 50 % méga / 50 % gigamax ; Dracaufeu : 25 % méga X, 25 % méga Y, 50 % gigamax.
-    // Filtre Champions (M-A / M-B / M-C) : jamais de gigamax (megaPermise les refuse)
+    // Filtre Champions (M-A / M-B / M-C / M-D) : jamais de gigamax (megaPermise les refuse)
     const w = strip[K], megas = (MEGAS_OF[w.entry.id] || []).filter(megaPermise).filter(m => window.__OVL || window.__TOUT || ((!/ infinimax$/i.test(m.name) || gigaDexFini()) && (!MEGA_DEBLOCAGE[m.id] || MEGA_DEBLOCAGE[m.id].test())));   // Infinimax : Giga Dex fini
     if (megas.length && (Math.random() < MEGA_CHANCE || window.__forceMega || window.__forceGiga)) {
       const gg = megas.filter(GIGA), mm = megas.filter(x => !GIGA(x));
@@ -1222,8 +1222,8 @@ async function retournerMega(win) {
 }
 // méga autorisée ? (sans filtre Champions : toutes ; avec : seulement celles d'au moins un règlement coché)
 function megaPermise(m) {
-  if (!(tri.champ || tri.champA || tri.champB)) return true;
-  return (tri.champ && champOk(m)) || (tri.champA && champAOk(m)) || (tri.champB && champBOk(m));
+  if (!(tri.champ || tri.champA || tri.champB || tri.champD)) return true;
+  return (tri.champ && champOk(m)) || (tri.champA && champAOk(m)) || (tri.champB && champBOk(m)) || (tri.champD && champDOk(m));
 }
 
 // ajuste la taille du nom pour qu'il tienne en entier (réduit la police, puis passe sur 2 lignes si besoin)
@@ -1846,7 +1846,7 @@ function renderFaq() {
   h += '<li>Si le pokémon tiré a une méga-évolution ou un Gigamax : <b class="t">' + pct(MEGA_CHANCE) + '</b> de chance de se transformer</li>';
   h += '<li>S\'il a les deux : moitié méga-évolution, moitié Gigamax. Dracaufeu : 25 % Méga X, 25 % Méga Y, 50 % Gigamax (de ces ' + pct(MEGA_CHANCE) + ')</li>';
   h += '<li>Plusieurs méga-évolutions (Méga X / Y…) : elles se partagent leur part à égalité</li>';
-  h += '<li>Filtre Pokémon Champions (M-A, M-B, M-C) : uniquement les méga-évolutions du règlement, jamais de Gigamax</li></ul></details>';
+  h += '<li>Filtre Pokémon Champions (M-A, M-B, M-C, M-D) : uniquement les méga-évolutions du règlement, jamais de Gigamax</li></ul></details>';
   h += '<details open><summary>🎭 Formes, méga-évolutions et Gigamax de chaque pokémon</summary>';
   h += '<p>Pourcentages <b>quand ce pokémon est tiré</b>. Les formes 🔒 ne peuvent pas encore sortir (voir « Pokémons à débloquer ») : leur part revient aux autres en attendant.</p>';
   h += '<input type="search" id="faqSearch" placeholder="🔎 Chercher un pokémon…" autocomplete="off"><div class="fqgrid" id="faqGrid">';
@@ -2202,9 +2202,10 @@ const MEGA_A = new Set(['3', '6:x', '6:y', '9', '15', '18', '36', '65', '71', '8
   '609', '623', '652', '655', '658', '670', '678', '701', '740', '780', '952', '970']);
 const MEGA_B = new Set(['26:x', '26:y', '254', '257', '260', '303', '376', '398', '545', '560', '604', '668', '687', '689', '691', '870']);
 const MEGA_C = new Set(['373', '768', '998', '359:z', '445:z', '448:z']);   // + Méga-Absol Z, Méga-Carchacrok Z, Méga-Lucario Z
+const MEGA_D = new Set(['380', '381', '485', '978']);   // M-D : Méga-Latias, Méga-Latios, Méga-Heatran, Méga-Nigirigon (ses 3 formes)
 function megaOk(f, regle) {
   const k = f.n + (f.mega ? ':' + f.mega : '');
-  return MEGA_A.has(k) || (regle !== 'A' && MEGA_B.has(k)) || (regle === 'C' && MEGA_C.has(k));
+  return MEGA_A.has(k) || (regle !== 'A' && MEGA_B.has(k)) || ((regle === 'C' || regle === 'D') && MEGA_C.has(k)) || (regle === 'D' && MEGA_D.has(k));
 }
 // ---- règlement M-B : M-A + 22 pokémons ----
 const CHAMP_B_EXTRA = new Set([45, 211, 254, 257, 260, 303, 376, 398, 518, 545, 560, 604, 668, 687, 689, 691, 861, 870, 904, 972, 979, 1000]);
@@ -2226,8 +2227,16 @@ function champOk(e) {
   if (f.form) return CHAMP_FORMS.has(f.n + ':' + f.form);              // forme régionale : seulement celles de la liste
   return CHAMP_BASE.has(f.n);
 }
+// ---- règlement M-D (2 déc. 2026 – 3 mars 2027) : M-C + 23 pokémons (Amphinobi, avec Lien Sacha, était déjà là ; la forme Sacha reste exclue) ----
+const CHAMP_D_EXTRA = new Set([326, 330, 335, 336, 352, 377, 378, 379, 380, 381, 474, 485, 486, 615, 638, 639, 640, 894, 895, 947, 973, 978, 980]);
+function champDOk(e) {
+  const f = fileInfo(e); if (f.n == null || f.special) return false;
+  if (f.mega != null) return megaOk(f, 'D');
+  if (champOk(e)) return true;
+  return !f.form && CHAMP_D_EXTRA.has(f.n);
+}
 function passFilter(e) {
-  if ((tri.champ || tri.champA || tri.champB) && !((tri.champ && champOk(e)) || (tri.champA && champAOk(e)) || (tri.champB && champBOk(e)))) return false;   // M-C et M-A cochés ensemble = l'un ou l'autre
+  if ((tri.champ || tri.champA || tri.champB || tri.champD) && !((tri.champ && champOk(e)) || (tri.champA && champAOk(e)) || (tri.champB && champBOk(e)) || (tri.champD && champDOk(e)))) return false;   // M-C et M-A cochés ensemble = l'un ou l'autre
   if (tri.gens.length) return matchGen(e, new Set(tri.gens), tri.formGen);
   return true;
 }
@@ -2308,6 +2317,7 @@ function triLabel() {
   if (tri.champ) p.push('Champions M-C');
   if (tri.champA) p.push('Champions M-A');
   if (tri.champB) p.push('Champions M-B');
+  if (tri.champD) p.push('Champions M-D');
   if (tri.gens.length) p.push(tri.gens.slice().sort((a, b) => a - b).map(g => g + 'G').join(', '));
   return p.length ? ' — tri : ' + p.join(' + ') : '';
 }
@@ -2359,7 +2369,7 @@ function renderTri(keepScroll) {
     return;
   }
   if (triTab === 'fmt') {
-    const fmts = [['M-A', 'champA', champAOk], ['M-B', 'champB', champBOk], ['M-C', 'champ', champOk]];
+    const fmts = [['M-A', 'champA', champAOk], ['M-B', 'champB', champBOk], ['M-C', 'champ', champOk], ['M-D', 'champD', champDOk]];
     fmts.forEach(([n, k, fn]) => body.appendChild(chk('⚔️ Pokémon Champions · règlement ' + n, !!tri[k],
       fullList.length ? triCount(e => fn(e)) : null, on => setTri({ [k]: on }))));
     const note = document.createElement('div'); note.className = 'formopt';
@@ -2383,7 +2393,7 @@ function renderTri(keepScroll) {
     body.appendChild(box);
   }
   const unk = fullList.filter(e => fileInfo(e).n == null).length;
-  const active = tri.gens.length > 0 || !!tri.champ || !!tri.champA || !!tri.champB;
+  const active = tri.gens.length > 0 || !!tri.champ || !!tri.champA || !!tri.champB || !!tri.champD;
   $('triNote').textContent = (fullList.length ? all.length + " pokémon(s) dans la roue" : "Liste non chargée") +
     (!active ? " · rien de coché = tous les pokémons" : "") +
     (active && unk ? " · " + unk + " fichier(s) sans numéro ignoré(s)" : "");
@@ -2395,7 +2405,7 @@ $('triBtn').onclick = openTri;
 $('triClose').onclick = closeTri;
 $('tri').addEventListener('mousedown', e => { if (e.target === $('tri')) closeTri(); });
 $('triAll').onclick = () => setTri({ gens: [1,2,3,4,5,6,7,8,9] });
-$('triClear').onclick = () => setTri({ gens: [], champ: false, champA: false, champB: false });   // décoche tout : générations ET formats
+$('triClear').onclick = () => setTri({ gens: [], champ: false, champA: false, champB: false, champD: false });   // décoche tout : générations ET formats
 
 // ---- thèmes : Par défaut / Halloween / Noël (Auto = selon la date) ----
 const THEMES = {
@@ -2602,10 +2612,11 @@ if (OV) {
   }
   const g = (OV_P.get('gen') || '').split(',').map(Number).filter(n => n >= 1 && n <= 9);
   if (g.length) tri.gens = g;
-  { const c = (OV_P.get('champions') || '').toLowerCase();   // champions=1 ou mc : règlement M-C · champions=ma : règlement M-A · champions=mc,ma : les deux
+  { const c = (OV_P.get('champions') || '').toLowerCase();   // champions=1 ou mc : règlement M-C · champions=ma : règlement M-A · champions=mc,ma : les deux · champions=md : règlement M-D
     if (c === '1' || c.split(',').includes('mc')) tri.champ = true;
     if (c.split(',').includes('ma')) tri.champA = true;
-    if (c.split(',').includes('mb')) tri.champB = true; }
+    if (c.split(',').includes('mb')) tri.champB = true;
+    if (c.split(',').includes('md')) tri.champD = true; }
   // (option « retirer » supprimée)
   muted = OV_P.get('son') !== '1';
   const th = OV_P.get('theme'); if (th && THEMES[th]) themeChoice = th;
