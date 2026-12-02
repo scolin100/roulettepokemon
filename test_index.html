@@ -782,8 +782,11 @@ window.__TOUT = true;
   P.removeItem = function (x) { return rm.call(this, k(x)); };
 })();
   // version overlay (roue Twitch dans OBS) : tous les pokémons à chance égale et tout débloqué (formes / méga / Gigamax : taux normaux)
-  window.__OVL = (function (q) { return q.has('overlay') && q.get('overlay') !== '0' && !q.has('roue'); })(new URLSearchParams(location.search));
-  (function () { var v = Date.now(); ['liste.js', 'liste_formes.js', 'types.js'].forEach(function (f) { document.write('<script src="' + f + '?v=' + v + '"><\/script>'); }); })();
+  // roues ×3 / ×6 : leurs réglages (n° de roue, fondu, son, shiny) arrivent après le « # », pour que toutes les roues aient la même adresse (une seule page en cache)
+  window.__QS = (function () { var s = location.search, h = location.hash.slice(1); if (/[?&]roue(=|&|$)/.test(s) && h && h.indexOf('access_token=') < 0) s += '&' + h; return s; })();
+  window.__OVL = (function (q) { return q.has('overlay') && q.get('overlay') !== '0' && !q.has('roue'); })(new URLSearchParams(window.__QS));
+  (function () { var v = Date.now(); if (!window.__OVL) { try { var sv = sessionStorage.getItem('roulette_v'); if (sv) v = sv; else sessionStorage.setItem('roulette_v', String(v)); } catch (e) {} }   // overlay OBS : listes toujours fraîches ; site : une version par onglet, réutilisée par les roues ×3 / ×6
+    ['liste.js', 'liste_formes.js', 'types.js'].forEach(function (f) { document.write('<script src="' + f + '?v=' + v + '"><\/script>'); }); })();
 </script>
 <script>
 // ====== RÉGLAGES ======
@@ -793,7 +796,7 @@ const SHINY_FOLDER = "allpokemonshiny";   // variantes shiny : « 0001 - bulbiza
 const ALT_FOLDER = "allformealternative";             // formes alternatives : « 0006 - dracaufeu méga x.gif »
 const ALT_SHINY_FOLDER = "allformealternativeshiny";  // leurs shiny : « 0006 - dracaufeu méga x shiny.gif »
 // méga-évolution au résultat : 10 % par défaut (?mega=N pour N %, ?mega=0 pour désactiver)
-const MEGA_CHANCE = (q => q.has('mega') ? Math.max(0, parseFloat(q.get('mega')) || 0) / 100 : 0.10)(new URLSearchParams(location.search));
+const MEGA_CHANCE = (q => q.has('mega') ? Math.max(0, parseFloat(q.get('mega')) || 0) / 100 : 0.10)(new URLSearchParams(window.__QS));
 const MEGA_NOM = / ((mâle |femelle )?méga( [xyz])?|primo|gigamax|infinimax)$/i;   // + Gigamax (même transformation au résultat)
 const GIGA = e => / (gigamax|infinimax)$/i.test(e.name);   // Éthernatos Infinimax : rangé avec les Gigamax   // « dracaufeu méga x », « mistigrix femelle méga », « kyogre primo »… (Amphinobi Sacha = forme normale)
 const NOM_BASE = {"0201 - zarbi.gif": "a", "0351 - morphéo.gif": "forme normale", "0386 - deoxys.gif": "forme normale", "0412 - cheniti.gif": "cape plante", "0413 - cheniselle.gif": "cape plante", "0421 - ceriflor.gif": "forme nuageuse", "0422 - sancoki.gif": "mer occident", "0423 - tritosor.gif": "mer occident", "0487 - giratina.gif": "forme alternée", "0492 - shaymin.gif": "forme terrestre", "0493 - arceus.gif": "type normal", "0550 - bargantua.gif": "motif bleu", "0555 - darumacho.gif": "mode normal", "0555 - darumacho de galar.gif": "mode normal", "0585 - vivaldaim.gif": "printemps", "0586 - haydaim.gif": "printemps", "0641 - boréas.gif": "forme avatar", "0642 - fulguris.gif": "forme avatar", "0645 - démétéros.gif": "forme avatar", "0905 - amovénus.gif": "forme avatar", "0647 - keldeo.gif": "forme normale", "0648 - meloetta.gif": "forme chant", "0666 - prismillon.gif": "motif floral", "0669 - flabébé.gif": "fleur rouge", "0670 - floette.gif": "fleur rouge", "0671 - florges.gif": "fleur rouge", "0676 - couafarel.gif": "forme sauvage", "0681 - exagide.gif": "forme parade", "0710 - pitrouille.gif": "taille normale", "0711 - banshitrouye.gif": "taille normale", "0718 - zygarde.gif": "forme 50%", "0720 - hoopa.gif": "enchaîné", "0745 - lougaroc.gif": "forme diurne", "0746 - froussardine.gif": "forme solitaire", "0773 - silvallié.gif": "type normal", "0774 - météno.gif": "forme météore", "0849 - salarsen.gif": "forme aigüe", "0869 - charmilly.gif": "lait vanille fraise", "0877 - morpeko.gif": "mode rassasié", "0892 - shifours.gif": "style poing final", "0925 - famignol.gif": "famille de trois", "0931 - tapatoès.gif": "plumage vert", "0964 - superdofin.gif": "forme ordinaire", "0978 - nigirigon.gif": "forme courbée", "0982 - deusolourdo.gif": "forme double", "0999 - mordudor.gif": "forme coffre", "1017 - ogerpon.gif": "masque turquoise"};   // nom de la forme de base quand le pokémon n'a pas de « forme normale »
@@ -874,7 +877,7 @@ const SPIN_MS = 7500;
 
 const PITCH = CARD_H + GAP;
 const $ = id => document.getElementById(id);
-const _QS = new URLSearchParams(location.search);
+const _QS = new URLSearchParams(window.__QS);
 const NB = _QS.has('six') ? 6 : 3;                       // nombre de roues (3 ou 6)
 const TRIPLE = _QS.has('triple') || _QS.has('six');                        // page à 3 roues (panneau + 3 roues dans des cadres)
 const CHILD = _QS.has('roue') && window.parent !== window;  // une des 3 roues (chargée dans la page triple)
@@ -982,7 +985,7 @@ const LEGENDAIRES = new Set([144,145,146,150,151,243,244,245,249,250,251,377,378
   491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,800,801,802,807,808,809,
   888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]);
 // poids d'un légendaire : 0.15 = environ 7 fois moins de chances de sortir (?legendaire=N pour changer, ?legendaire=1 = comme les autres)
-const POIDS_LEGENDAIRE = (q => q.has('legendaire') ? Math.max(0, parseFloat(q.get('legendaire')) || 0) : 0.15)(new URLSearchParams(location.search));
+const POIDS_LEGENDAIRE = (q => q.has('legendaire') ? Math.max(0, parseFloat(q.get('legendaire')) || 0) : 0.15)(new URLSearchParams(window.__QS));
 const poidsTirage = e => { if (window.__OVL) return 1; const n = fileInfo(e).n; return n != null && LEGENDAIRES.has(n) ? POIDS_LEGENDAIRE : 1; };
 // tirage de n pokémons différents, pondéré (les légendaires ont moins de chances d'être pris)
 function sample(arr, n) {
@@ -1191,7 +1194,7 @@ function render() {
 async function showIdle() {
   if (TRIPLE) return;
   state = 'loading';
-  const loaded = await loadRandom(Math.min(10, all.length));
+  const loaded = await loadRandom(Math.min(7, all.length));   // 7 suffisent : ~5 cartes visibles, sans doublon
   if (!loaded.length) { info.textContent = "Impossible de charger les pokémons (vérifie le dossier « " + FOLDER + " »)"; state = 'idle'; return; }
   stage.classList.remove('done'); document.querySelectorAll('.megafx').forEach(x => x.remove());
   strip = buildStrip(loaded, 10); renderStrip(); offset = 4 * PITCH; winnerIdx = -1; render();
@@ -1207,7 +1210,7 @@ async function spin(forceId) {
   tiredBy = pendingUser; pendingUser = null;
   state = 'loading'; spinBtn.disabled = true;
   const old = objectUrls; objectUrls = [];
-  let loaded = await loadRandom(Math.min(LOAD_COUNT, all.length));
+  let loaded = await loadRandom(Math.min(CHILD ? 20 : LOAD_COUNT, all.length));   // roues ×3 / ×6 : 20 images chacune (au lieu de 40)
   let forced = null;                                    // gagnant imposé par la page à 3 / 6 roues (jamais le même pokémon deux fois)
   if (forceId) {
     const fe = all.find(e => e.id === forceId);
@@ -2720,7 +2723,7 @@ if (location.hash.indexOf('access_token=') >= 0) {
   const st = h.get('state');
   window.history.replaceState(null, '', location.pathname + (st ? '?' + st : location.search));
 }
-const OV_P = new URLSearchParams(location.search);
+const OV_P = new URLSearchParams(CHILD ? window.__QS : location.search);   // (site / OBS : relu après le retour de connexion Twitch)
 const OV = OV_P.has('overlay') && OV_P.get('overlay') !== '0';
 if (OV) {
   const root = document.documentElement; root.classList.add('ov');
@@ -2794,7 +2797,7 @@ if (TRIPLE) {
   for (let i = 0; i < NB; i++) {
     const f = document.createElement('iframe');
     f.setAttribute('allowtransparency', 'true');
-    f.src = location.pathname + '?overlay=1&roue=' + (i + 1) + (NB === 6 ? '&fade=1' : '') + (i === 0 && !muted ? '&son=1' : '') + (_QS.has('shiny') ? '&shiny=' + encodeURIComponent(_QS.get('shiny')) : '');
+    f.src = location.pathname + '?overlay=1&roue#n=' + (i + 1) + (NB === 6 ? '&fade=1' : '') + (i === 0 && !muted ? '&son=1' : '') + (_QS.has('shiny') ? '&shiny=' + encodeURIComponent(_QS.get('shiny')) : '');
     wheels.appendChild(f); frames.push(f);
   }
   const R = f => { try { return f.contentWindow.roulette || null; } catch (e) { return null; } };
