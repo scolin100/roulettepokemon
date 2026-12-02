@@ -773,6 +773,20 @@
 <!-- types.js : types de chaque pokémon / forme (couleur des cases du Pokédex) -->
 <!-- les listes sont rechargées à chaque visite (?v=…) : le navigateur ne garde pas une vieille version après une mise à jour du site -->
 <script>
+// ---- fichiers renommés le 2026-12-02 (« 0153 macronium » -> « 0153 - macronium »…) : la progression enregistrée sous l'ancien nom est reportée ----
+(function () {
+  try {
+    var R = [['0153 macronium', '0153 - macronium'], ['0437 archéodong', '0437 - archéodong'], ['0779 denticrisse', '0779 - denticrisse'], ['0797 bamboiselle', '0797 - bamboiselle']];
+    var get = Storage.prototype.getItem, set = Storage.prototype.setItem, keys = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('roulette_') >= 0) keys.push(k); }
+    keys.forEach(function (k) {
+      var v = get.call(localStorage, k), w = v;
+      if (!v) return;
+      R.forEach(function (r) { w = w.split(r[0]).join(r[1]).split(encodeURIComponent(r[0])).join(encodeURIComponent(r[1])); });
+      if (w !== v) set.call(localStorage, k, w);
+    });
+  } catch (e) {}
+})();
 // ===== VERSION DE TEST : tout est débloqué ; mémoire séparée du vrai site (clés « test_roulette_… ») =====
 window.__TOUT = true;
 (function () {

@@ -773,6 +773,20 @@
 <!-- types.js : types de chaque pokémon / forme (couleur des cases du Pokédex) -->
 <!-- les listes sont rechargées à chaque visite (?v=…) : le navigateur ne garde pas une vieille version après une mise à jour du site -->
 <script>
+// ---- fichiers renommés le 2026-12-02 (« 0153 macronium » -> « 0153 - macronium »…) : la progression enregistrée sous l'ancien nom est reportée ----
+(function () {
+  try {
+    var R = [['0153 macronium', '0153 - macronium'], ['0437 archéodong', '0437 - archéodong'], ['0779 denticrisse', '0779 - denticrisse'], ['0797 bamboiselle', '0797 - bamboiselle']];
+    var get = Storage.prototype.getItem, set = Storage.prototype.setItem, keys = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('roulette_') >= 0) keys.push(k); }
+    keys.forEach(function (k) {
+      var v = get.call(localStorage, k), w = v;
+      if (!v) return;
+      R.forEach(function (r) { w = w.split(r[0]).join(r[1]).split(encodeURIComponent(r[0])).join(encodeURIComponent(r[1])); });
+      if (w !== v) set.call(localStorage, k, w);
+    });
+  } catch (e) {}
+})();
   // version overlay (roue Twitch dans OBS) : tous les pokémons à chance égale et tout débloqué (formes / méga / Gigamax : taux normaux)
   // roues ×3 / ×6 : leurs réglages (n° de roue, fondu, son, shiny) arrivent après le « # », pour que toutes les roues aient la même adresse (une seule page en cache)
   window.__QS = (function () { var s = location.search, h = location.hash.slice(1); if (/[?&]roue(=|&|$)/.test(s) && h && h.indexOf('access_token=') < 0) s += '&' + h; return s; })();
