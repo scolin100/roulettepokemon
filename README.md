@@ -27,7 +27,7 @@ Les formes alternatives ne sont pas tirées directement : quand un Pokémon est 
 - Pikachu et Évoli : 10 % de chance d'être une de leurs variantes. Zarude Papa et Shaymin Céleste : 10 %. Deusolourdo forme Triple : 1 %.
 - Morphéo et Météno : 5 % pour chacune de leurs formes.
 - Vivaldaim et Haydaim : la forme de la saison en cours.
-- À débloquer : Kyurem Noir / Blanc (avoir obtenu Kyurem, Reshiram et Zekrom), Sylveroy cavaliers (Sylveroy, Blizzeval et Spectreval), Necrozma Crinière du Couchant / Ailes de l'Aurore (Necrozma, Solgaleo et Lunala), Ultra-Necrozma (avoir obtenu les deux formes de Necrozma).
+- À débloquer : Kyurem Noir / Blanc (avoir obtenu Kyurem, Reshiram et Zekrom), Sylveroy cavaliers (Sylveroy, Blizzeval et Spectreval), Necrozma Crinière du Couchant (Necrozma et Solgaleo), Necrozma Ailes de l'Aurore (Necrozma et Lunala), Ultra-Necrozma (avoir obtenu les deux formes de Necrozma).
 
 Le Pokédex contient les Pokémon et toutes leurs formes.
 

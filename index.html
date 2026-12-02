@@ -811,11 +811,11 @@ const FORME_SAISON = new Set(['0585 - vivaldaim.gif', '0586 - haydaim.gif']);   
 // formes à débloquer : il faut avoir déjà obtenu ces pokémons (Pokédex)
 const KYUREM_REQ = ['0646 - kyurem.gif', '0643 - reshiram.gif', '0644 - zekrom.gif'];
 const SYLVEROY_REQ = ['0898 - sylveroy.gif', '0896 - blizzeval.gif', '0897 - spectreval.gif'];
-const NECROZMA_REQ = ['0800 - necrozma.gif', '0791 - solgaleo.gif', '0792 - lunala.gif'];
 const DEBLOCAGE = {
   '0646 - kyurem noir.gif': KYUREM_REQ, '0646 - kyurem blanc.gif': KYUREM_REQ,
   '0898 - sylveroy cavalier du froid.gif': SYLVEROY_REQ, "0898 - sylveroy cavalier d'effroi.gif": SYLVEROY_REQ,
-  '0800 - necrozma crinière du couchant.gif': NECROZMA_REQ, "0800 - necrozma ailes de l'aurore.gif": NECROZMA_REQ,
+  '0800 - necrozma crinière du couchant.gif': ['0800 - necrozma.gif', '0791 - solgaleo.gif'],    // fusion avec Solgaleo
+  "0800 - necrozma ailes de l'aurore.gif": ['0800 - necrozma.gif', '0792 - lunala.gif'],          // fusion avec Lunala
   '0800 - necrozma ultra.gif': ['0800 - necrozma crinière du couchant.gif', "0800 - necrozma ailes de l'aurore.gif"],
   '0647 - keldeo forme décidée.gif': ['0638 - cobaltium.gif', '0639 - terrakium.gif', '0640 - viridium.gif', '0647 - keldeo.gif'],
   '0801 - magearna couleur du passé.gif': () => [1, 2, 3, 4, 5, 6, 7].every(regionComplete),
