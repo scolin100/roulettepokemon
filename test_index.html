@@ -582,6 +582,30 @@
   .sheetbrand .pball { width:28px; height:28px; }
   .sheetbrand .pball::after { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; }
   .sheetbrand b { font-weight:700; } .sheetbrand b span { color:var(--orange); }
+  /* panneau allégé : tuiles 3×2, réglages en bas, plus de titres de section */
+  html:not(.ov):not(.roue) .tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  html:not(.ov):not(.roue) #opts .tiles button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    min-height:62px; padding:8px 4px; font-size:11.5px; line-height:1.15; text-align:center; color:rgba(255,255,255,.82); }
+  html:not(.ov):not(.roue) .tiles .ti { font-size:20px; line-height:1; }
+  html:not(.ov):not(.roue) .duo { display:flex; gap:6px; }
+  html:not(.ov):not(.roue) .duo:not(:has(button:not([hidden]))) { display:none; }
+  html:not(.ov):not(.roue) #opts .duo button { flex:1; min-width:0; padding:8px 6px; font-size:11.5px; line-height:1.2; gap:6px; text-align:left; }
+  html:not(.ov):not(.roue) #opts .duo button img { width:22px; height:22px; }
+  html:not(.ov):not(.roue) .reg { display:flex; gap:6px; margin-top:auto; padding-top:12px; border-top:1px solid var(--pk-line); }
+  html:not(.ov):not(.roue) .reg .themeRow { flex:1; min-width:0; }
+  html:not(.ov):not(.roue) .reg #themeSel { height:100%; padding:8px 8px; font-size:12.5px; }
+  html:not(.ov):not(.roue) #opts .reg #soundBtn { flex:none; width:42px; padding:0; font-size:0; text-align:center; }   /* icône seule : le texte (réécrit par le code) commence par l'émoji */
+  html:not(.ov):not(.roue) #opts .reg #soundBtn::first-letter { font-size:16px; }
+  html:not(.ov):not(.roue) #opts .social { grid-template-columns:repeat(4, 1fr); margin-top:0; padding-top:0; border-top:none; }
+  html:not(.ov):not(.roue) #opts .social a { justify-content:center; padding:6px 4px; font-size:11px; }
+  @media (max-width: 820px), (max-height: 520px) {
+    html:not(.ov):not(.roue) #opts .tiles button { min-height:72px; font-size:13px; }
+    html:not(.ov):not(.roue) .reg { margin-top:4px; }
+    html:not(.ov):not(.roue) #opts .reg #soundBtn { width:auto; padding:8px 12px; font-size:13px; }
+    html:not(.ov):not(.roue) #opts .reg #soundBtn::first-letter { font-size:inherit; }
+    html:not(.ov):not(.roue) #opts .social { grid-template-columns:repeat(4, 1fr); }
+    html:not(.ov):not(.roue) #opts .social a { padding:10px 4px; font-size:13px; }
+  }
   @media (prefers-reduced-motion: reduce) { .pball, html:not(.ov):not(.roue) #spin { transition:none; } }
 </style>
 </head>
@@ -608,22 +632,22 @@
   <label class="opt" style="display:none"><input type="checkbox" id="remove"> Retirer le pokémon après tirage</label>
   <div id="info">Chargement de la liste…</div>
   <label class="btn" id="pickLabel" style="display:none">📁 Choisir le dossier à la main<input id="folder" type="file" webkitdirectory multiple></label>
-  <div class="sect">Tirage</div>
   <div class="nbsel"><span>🎰 Nombre de tirages</span><div id="nbSel"><button data-n="1">1</button><button data-n="3">3</button><button data-n="6">6</button></div></div>
   <button id="triBtn">🔎 Trier les pokémons</button>
-  <div class="sect">Collection</div>
-  <button id="dexBtn">📖 Pokédex</button>
-  <button id="deblBtn">🔓 Pokémons à débloquer</button>
-  <button id="histBtn">📜 Historique des tirages</button>
-  <button id="charmeBtn" hidden></button>
-  <button id="oeufBtn" hidden></button>
-  <div class="sect">Calendrier &amp; aide</div>
-  <div class="btnrow"><button id="calBtn">📅 Shinys boostés</button><button id="yearBtn">🗓️ Calendrier</button></div>
-  <button id="faqBtn">❓ FAQ · taux de drop</button>
-  <div class="sect">Réglages</div>
+  <div class="tiles">
+    <button id="dexBtn"><span class="ti">📖</span>Pokédex</button>
+    <button id="deblBtn"><span class="ti">🔓</span>À débloquer</button>
+    <button id="histBtn"><span class="ti">📜</span>Historique</button>
+    <button id="calBtn"><span class="ti">📅</span>Shinys boostés</button>
+    <button id="yearBtn"><span class="ti">🗓️</span>Calendrier</button>
+    <button id="faqBtn"><span class="ti">❓</span>FAQ</button>
+  </div>
+  <div class="duo"><button id="charmeBtn" hidden></button><button id="oeufBtn" hidden></button></div>
+  <div class="reg">
   <div class="themeRow"><label for="themeSel">🎨 Thème</label>
-    <select id="themeSel"><option value="auto">Auto</option><option value="default">Bleu</option><option value="rouge">Rouge</option><option value="vert">Vert</option><option value="violet">Violet</option><option value="jaune">Jaune</option><option value="rose">Rose</option><option value="turquoise">Turquoise</option><option value="shiny">Shiny ✨</option><option value="halloween">Halloween 🎃</option><option value="noel">Noël 🎄</option></select></div>
-  <button id="soundBtn">🔊 Son activé</button>
+<select id="themeSel"><option value="auto">Auto</option><option value="default">Bleu</option><option value="rouge">Rouge</option><option value="vert">Vert</option><option value="violet">Violet</option><option value="jaune">Jaune</option><option value="rose">Rose</option><option value="turquoise">Turquoise</option><option value="shiny">Shiny ✨</option><option value="halloween">Halloween 🎃</option><option value="noel">Noël 🎄</option></select></div>
+  <button id="soundBtn" title="Son">🔊 Son activé</button>
+  </div>
   <button id="manageMem" style="display:none">🗂 Gérer la mémoire</button>
   <button id="resetMem" style="display:none">↺ Réinitialiser la mémoire</button>
   <div class="social">
@@ -632,7 +656,6 @@
     <a href="https://www.twitch.tv/scolin100" target="_blank" rel="noopener noreferrer" style="--c:#9146ff"><i></i>Twitch</a>
     <a href="https://github.com/scolin100/roulettepokemon" target="_blank" rel="noopener noreferrer" style="--c:#8b949e"><i></i>GitHub</a>
   </div>
-  <div class="hint">Touche H : masquer / afficher ce panneau</div>
   </div>
 </div>
 <div id="socialFixed" class="social">
