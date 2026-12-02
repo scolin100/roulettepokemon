@@ -596,15 +596,16 @@
   html:not(.ov):not(.roue) .reg #themeSel { height:100%; padding:8px 8px; font-size:12.5px; }
   html:not(.ov):not(.roue) #opts .reg #soundBtn { flex:none; width:42px; padding:0; font-size:0; text-align:center; }   /* icône seule : le texte (réécrit par le code) commence par l'émoji */
   html:not(.ov):not(.roue) #opts .reg #soundBtn::first-letter { font-size:16px; }
-  html:not(.ov):not(.roue) #opts .social { grid-template-columns:repeat(4, 1fr); margin-top:0; padding-top:0; border-top:none; }
-  html:not(.ov):not(.roue) #opts .social a { justify-content:center; padding:6px 4px; font-size:11px; }
+  html:not(.ov):not(.roue) #opts .social { grid-template-columns:1fr 1fr; gap:8px; margin-top:0; padding-top:0; border-top:none; }
+  html:not(.ov):not(.roue) #opts .social a { justify-content:center; padding:10px 8px; font-size:14px; gap:8px; }
+  html:not(.ov):not(.roue) #opts .social a i { width:10px; height:10px; }
   @media (max-width: 820px), (max-height: 520px) {
     html:not(.ov):not(.roue) #opts .tiles button { min-height:72px; font-size:13px; }
     html:not(.ov):not(.roue) .reg { margin-top:4px; }
     html:not(.ov):not(.roue) #opts .reg #soundBtn { width:auto; padding:8px 12px; font-size:13px; }
     html:not(.ov):not(.roue) #opts .reg #soundBtn::first-letter { font-size:inherit; }
-    html:not(.ov):not(.roue) #opts .social { grid-template-columns:repeat(4, 1fr); }
-    html:not(.ov):not(.roue) #opts .social a { padding:10px 4px; font-size:13px; }
+    html:not(.ov):not(.roue) #opts .social { grid-template-columns:1fr 1fr; }
+    html:not(.ov):not(.roue) #opts .social a { padding:12px 8px; font-size:15px; }
   }
   @media (prefers-reduced-motion: reduce) { .pball, html:not(.ov):not(.roue) #spin { transition:none; } }
 </style>
