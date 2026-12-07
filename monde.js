@@ -154,7 +154,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
     const { e, d } = x.o, id = e.id, sh = d.s > 0 && (!d.n || Math.random() < .5) && d.f, j = jeton;
     const p = { id, lieu: x.lieu, attend: 0, phase: Math.random() * 6.28, nom: e.name.replace(/^\s*\d+\s*-?\s*/, '') + (sh ? ' ✨' : '') };
     vie.push(p);
-    const img = new Image(); img.alt = ''; img.draggable = false;
+    const img = new Image(); img.alt = ''; img.draggable = false; p.img = img;
     const ok = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); img.src = sh || e.src; });
     if (!ok || j !== jeton || !R) { vie = vie.filter(q => q !== p); return; }
     p.nw = img.naturalWidth; p.nh = img.naturalHeight; p.img = img;
@@ -242,8 +242,9 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
     document.getElementById('mdNuit').style.backgroundColor = !D.nuit ? '#fff' : l === 'nuit' ? '#5566b4' : l === 'soir' ? '#ffd0a8' : '#fff';
     const b = document.getElementById('mdLum'); b.style.display = D.nuit ? '' : 'none'; b.textContent = l === 'nuit' ? '☀️' : '🌙'; b.title = b.ariaLabel = l === 'nuit' ? 'Passer au jour' : 'Passer à la nuit'; b.onclick = () => { nuit = l !== 'nuit'; lumiere(); };
   }
+  function annuler() { jeton++; vie.forEach(p => { if (!p.pret && p.img) p.img.src = ''; }); vie = []; }   // abandonne les images pas encore arrivées : le décor suivant n'attend pas
   function peupler(suite) {                                                    // suite : on continue dans la file (bouton « Autres »)
-    jeton++; vie = []; document.getElementById('mdVie').textContent = ''; if (!suite) melanger();
+    annuler(); document.getElementById('mdVie').textContent = ''; if (!suite) melanger();
     const n = obtenus().length, D = DECORS[decor], v = document.getElementById('mdVide');
     document.getElementById('mdNb').textContent = file.length + ' ici · ' + n + (n > 1 ? ' obtenus' : ' obtenu');
     v.hidden = file.length > 0; v.textContent = !n ? 'Ton monde est encore vide. Tire ton premier pokémon avec la roue, et il viendra vivre ici !' : 'Aucun de tes pokémons ne vit dans ce biome pour l\u2019instant. Ouvre la liste des biomes pour voir où ils sont.';
@@ -296,7 +297,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   };
   window.fermerMonde = function () {
     if (!R) return;
-    cancelAnimationFrame(raf); removeEventListener('resize', taille); jeton++; vie = []; R.remove(); R = null;
+    cancelAnimationFrame(raf); removeEventListener('resize', taille); annuler(); R.remove(); R = null;
     const b = document.getElementById('mondeBtn'); if (b) b.focus({ preventScroll: true });
   };
   window.mondeEchap = () => { const L = document.getElementById('mdDecors'); if (L && !L.hidden) menu(false); else window.fermerMonde(); };
