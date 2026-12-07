@@ -20,3 +20,4 @@ Tous les éléments repris viennent de packs sous licence **CC0 1.0** (domaine p
 | espace | [Space Background](https://opengameart.org/content/space-background-3) | ansimuz |
 | montagne | [Pixel Art Mountains Parallax](https://opengameart.org/content/pixel-art-mountains-parallax) | DustDFG |
 | volcan | entièrement dessiné pour ce site | — |
+| ouvert | [Pixel Art Mountains Parallax](https://opengameart.org/content/pixel-art-mountains-parallax), [Country Side Platform Tiles](https://opengameart.org/content/country-side-platform-tiles) | DustDFG, ansimuz |
