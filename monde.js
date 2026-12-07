@@ -46,7 +46,8 @@ window.MONDE_DECORS = {
   #monde button.on { background:var(--orange); border-color:var(--orange); color:#111; font-weight:700; }
   #mdVide { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5500; width:min(420px, 86vw); padding:20px; border-radius:14px; background:rgba(11,13,18,.84); text-align:center; font-size:16px; line-height:1.45; }
   #mdVide[hidden] { display:none; }
-  @media (max-width:820px) { #mdBarre { flex-wrap:wrap; } #mdTitre { flex:1; } #mdDecors { order:9; flex-basis:100%; justify-content:flex-start; } }
+  @media (max-width:820px) { #mdBarre { flex-wrap:wrap; } #mdTitre { flex:1; white-space:nowrap; } #mdDecors { order:9; flex-basis:100%; justify-content:flex-start; } }
+  @media (max-width:520px) { #mdBarre > button span { display:none; } }
   @media (prefers-reduced-motion: reduce) { .mdg, .mdp .mds, .mdp.eau .mdo { animation:none; } .mdg { display:none; } }
   `;
   document.head.appendChild(css);
@@ -228,7 +229,7 @@ window.MONDE_DECORS = {
     if (R) return;
     R = document.createElement('div'); R.id = 'monde'; R.setAttribute('role', 'dialog'); R.setAttribute('aria-label', 'Mon monde');
     R.innerHTML = '<div id="mdFond"></div><div id="mdVie"></div><div id="mdNuit"></div><div id="mdVide" hidden></div><div id="mdBarre"><div id="mdTitre">Mon monde<small id="mdNb"></small></div><div id="mdDecors"></div>' +
-      (window.__TOUT ? '<button id="mdTous" title="Version de test : afficher tous les pokémons">🧪 Tous</button>' : '') + '<button id="mdLum"></button><button id="mdAutres" title="Faire venir d\'autres pokémons">🔀 Autres</button><button id="mdX" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>';
+      (window.__TOUT ? '<button id="mdTous" title="Version de test : afficher tous les pokémons">🧪<span> Tous</span></button>' : '') + '<button id="mdLum"></button><button id="mdAutres" title="Faire venir d\'autres pokémons" aria-label="Autres pokémons">🔀<span> Autres</span></button><button id="mdX" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>';
     document.body.appendChild(R);
     const L = document.getElementById('mdDecors');
     for (const d in DECORS) { const b = document.createElement('button'); b.dataset.d = d; b.textContent = DECORS[d].ico + ' ' + DECORS[d].nom; b.onclick = () => changer(d); L.appendChild(b); }
