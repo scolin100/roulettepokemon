@@ -1,6 +1,6 @@
 # Décors de « Mon monde »
 
-Tous les éléments repris viennent de packs sous licence **CC0 1.0** (domaine public : utilisation, modification et redistribution libres, sans obligation de citer l'auteur). Licences vérifiées sur chaque page le 7 décembre 2026. Les images ont été recadrées, assemblées et recolorées ; les sols, plans d'eau, cactus et particules ont été dessinés pour ce site.
+Tous les éléments repris viennent de packs sous licence **CC0 1.0** (domaine public : utilisation, modification et redistribution libres, sans obligation de citer l'auteur). Licences vérifiées sur chaque page le 7 décembre 2026. Les images ont été recadrées, assemblées et recolorées ; les sols, plans d'eau, cactus, immeubles, volcan et particules ont été dessinés pour ce site.
 
 | Décor | Pack d'origine | Auteur |
 |---|---|---|
@@ -13,3 +13,10 @@ Tous les éléments repris viennent de packs sous licence **CC0 1.0** (domaine p
 | automne | [Forest Background](https://opengameart.org/content/forest-background) | ansimuz |
 | banquise | [Ice planet landscape](https://opengameart.org/content/ice-planet-landscape-layered-looping) | Reemax |
 | desert | [Rocky desert landscape](https://opengameart.org/content/rocky-desert-landscape-layered-looping) | Emcee Flesher |
+| ville (ciel et gratte-ciel) | [Urban Landscape](https://opengameart.org/content/urban-landscape) | ansimuz |
+| marais | [Gothicvania Swamp](https://opengameart.org/content/gotthicvania-swamp) | ansimuz |
+| cimetiere | [Gothicvania Cemetery Pack](https://opengameart.org/content/gothicvania-cemetery-pack) | ansimuz |
+| jungle | [SunnyLand Forest of Illusion](https://opengameart.org/content/sunnyland-forest-of-illusion) | ansimuz |
+| espace | [Space Background](https://opengameart.org/content/space-background-3) | ansimuz |
+| montagne | [Pixel Art Mountains Parallax](https://opengameart.org/content/pixel-art-mountains-parallax) | DustDFG |
+| volcan | entièrement dessiné pour ce site | — |

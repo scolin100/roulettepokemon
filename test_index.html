@@ -2350,7 +2350,7 @@ $('optToggle').onclick = () => $('opts').classList.contains('open') ? closeSheet
 $('sheetBack').onclick = closeSheet;
 spinBtn.onclick = () => { closeSheet(); spin(); };
 addEventListener('keydown', e => {
-  if (window.mondeOuvert && mondeOuvert()) { if (e.key === 'Escape') fermerMonde(); return; }   // « Mon monde » ouvert
+  if (window.mondeOuvert && mondeOuvert()) { if (e.key === 'Escape') mondeEchap(); return; }   // « Mon monde » ouvert
   if (!$('mem').classList.contains('hidden')) { if (e.key === 'Escape') closeMem(); return; }  // fenêtre mémoire ouverte
   if (!$('tri').classList.contains('hidden')) { if (e.key === 'Escape') closeTri(); return; }
   if (!$('year').classList.contains('hidden')) { if (e.key === 'Escape') { if (yMonth != null) { yMonth = null; renderYear(); } else closeYear(); } return; }
