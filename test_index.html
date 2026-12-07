@@ -712,6 +712,7 @@
     <button id="yearBtn"><span class="ti">🗓️</span>Calendrier</button>
     <button id="faqBtn"><span class="ti">❓</span>FAQ</button>
   </div>
+  <button id="mondeBtn">🌍 Mon monde</button>
   <div class="duo"><button id="charmeBtn" hidden></button><button id="oeufBtn" hidden></button></div>
   <div class="reg">
   <div class="themeRow"><label for="themeSel">🎨 Thème</label>
@@ -2349,6 +2350,7 @@ $('optToggle').onclick = () => $('opts').classList.contains('open') ? closeSheet
 $('sheetBack').onclick = closeSheet;
 spinBtn.onclick = () => { closeSheet(); spin(); };
 addEventListener('keydown', e => {
+  if (window.mondeOuvert && mondeOuvert()) { if (e.key === 'Escape') fermerMonde(); return; }   // « Mon monde » ouvert
   if (!$('mem').classList.contains('hidden')) { if (e.key === 'Escape') closeMem(); return; }  // fenêtre mémoire ouverte
   if (!$('tri').classList.contains('hidden')) { if (e.key === 'Escape') closeTri(); return; }
   if (!$('year').classList.contains('hidden')) { if (e.key === 'Escape') { if (yMonth != null) { yMonth = null; renderYear(); } else closeYear(); } return; }
@@ -3016,6 +3018,15 @@ function twitchInit(clientId, reward) {
 applyTheme();
 fit();
 initFromManifest();
+// ---- « Mon monde » : monde.js n'est chargé qu'à la première ouverture ----
+$('mondeBtn').onclick = () => {
+  if (window.ouvrirMonde) return ouvrirMonde();
+  const b = $('mondeBtn'), t = b.textContent, sc = document.createElement('script');
+  b.disabled = true; b.textContent = '🌍 Chargement…';
+  const fin = ok => { b.disabled = false; b.textContent = ok ? t : '🌍 Réessayer'; if (ok) ouvrirMonde(); else sc.remove(); };
+  sc.onload = () => fin(true); sc.onerror = () => fin(false);
+  sc.src = 'monde.js?v=' + Math.floor(Date.now() / 600000); document.head.appendChild(sc);   // au plus 10 min de retard après une mise à jour
+};
 // ---- fin de l'écran de chargement : la roue (ou toutes les roues ×3 / ×6) a affiché ses premiers pokémons ----
 if (!OV) {
   const pretes = () => TRIPLE
