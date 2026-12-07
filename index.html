@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roulette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root { color-scheme: dark; --blue:#4169E1; --orange:#FF8C00; --acc-rgb:255,140,0; --glow:rgba(150,185,255,.55); --glow-l:rgba(150,185,255,.4); --vig:rgba(10,25,110,.6); --card:rgba(10,20,70,.55); --card2:rgba(10,20,70,.35); --ray:rgba(255,255,255,.10); --cw:800px; --ch:420px; --ww:820px; --wh:1000px; }
   * { box-sizing: border-box; }
@@ -608,9 +608,78 @@
     html:not(.ov):not(.roue) #opts .social a { padding:12px 8px; font-size:15px; }
   }
   @media (prefers-reduced-motion: reduce) { .pball, html:not(.ov):not(.roue) #spin { transition:none; } }
+  /* ---------- écran de chargement (site seulement : jamais en overlay OBS ni dans les roues ×3 / ×6) ---------- */
+  #loader { display:none; }
+  html.charge #loader { position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+    background:#0b0d12; color:#fff; transition:opacity .25s ease; }
+  html.charge.chargefin #loader { opacity:0; pointer-events:none; }
+  html.ov #loader { display:none !important; }
+  #loader .lball { transform-origin:50% 90%; animation:lball 1.5s ease-in-out infinite; }
+  #loader svg { display:block; width:92px; height:92px; overflow:visible; }
+  #loaderTxt { font-family:Fredoka, system-ui, sans-serif; font-weight:600; font-size:19px; font-variant-numeric:tabular-nums; }
+  @keyframes lball { 0%, 40%, 100% { transform:rotate(0); } 10%, 30% { transform:rotate(-18deg); } 20% { transform:rotate(18deg); } }
+  @media (prefers-reduced-motion: reduce) { #loader .lball { animation:none; } }
 </style>
 </head>
 <body>
+<div id="loader" role="status"><span class="lball" id="loaderBall" aria-hidden="true"></span><span id="loaderTxt"></span></div>
+<script>
+// écran de chargement : affiché dès l'ouverture du site et au changement du nombre de roues
+(function () {
+  var H = document.documentElement, txt = document.getElementById('loaderTxt'), debut = 0, secours = 0;
+  var q = new URLSearchParams(location.search), n = q.has('six') ? 6 : q.has('triple') ? 3 : 1;
+  // Balls dessinées en code (aucune image à télécharger) : [halo, haut, bas, bande, décor du haut, décor du bas]
+  var BALLS = {
+    poke:   ['#e3350d', '#e3350d', '#f3f4f6', '#111', ''],
+    super:  ['#2f7de1', '#2f7de1', '#f3f4f6', '#111', '<path d="M8 40 18 8 36 2 30 40ZM92 40 82 8 64 2 70 40Z" fill="#e3350d"/>'],
+    hyper:  ['#f5c518', '#2b2d33', '#f3f4f6', '#111', '<path d="M22 0H36V50H22ZM64 0H78V50H64ZM30 17H70V29H30Z" fill="#f5c518"/>'],
+    master: ['#8b3fc7', '#7a35b5', '#f3f4f6', '#111', '<circle cx="17" cy="26" r="13" fill="#f06bb4"/><circle cx="83" cy="26" r="13" fill="#f06bb4"/><path d="M38 31V13L50 24 62 13V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>'],
+    honor:  ['#e5e7eb', '#f8f9fb', '#f3f4f6', '#d92d20', ''],
+    luxe:   ['#d9a526', '#25262b', '#25262b', '#d9a526', '<path d="M0 25Q50 6 100 25V33Q50 14 0 33Z" fill="#d92d20"/><path d="M0 22Q50 3 100 22V25Q50 6 0 25Z" fill="#d9a526"/>'],
+    soin:   ['#f58ac0', '#f58ac0', '#fdf3f8', '#111', '<path d="M44 10H56V17H63V27H56V34H44V27H37V17H44Z" fill="#fff"/>'],
+    rapide: ['#3aa0e8', '#2f8fdc', '#2f8fdc', '#111', '<path d="M50 2 30 28H42L24 50H50ZM50 2 70 28H58L76 50H50Z" fill="#ffd93b"/>', '<path d="M50 98 30 72H42L24 50H50ZM50 98 70 72H58L76 50H50Z" fill="#ffd93b"/>'],
+    sombre: ['#3fae6a', '#23402f', '#23402f', '#111', '<path d="M0 34Q50 0 100 34V42Q50 10 0 42Z" fill="#4cc27a"/><circle cx="50" cy="11" r="6" fill="#e3350d"/>', '<path d="M0 66Q50 100 100 66V58Q50 90 0 58Z" fill="#4cc27a"/>']
+  };
+  var MEMO = 'chargement_ball', lire = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, ecrire = function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} };
+  // Ball choisie par la page précédente (« #ball=luxe »), retirée aussitôt de l'adresse
+  var recue = (location.hash.match(/^#ball=(\w+)$/) || [])[1], enRoute = false;
+  if (recue) history.replaceState(null, '', location.pathname + location.search);
+  function ball() {                                  // sinon tirage au hasard, jamais deux fois la même de suite
+    var avant = lire(MEMO), noms = Object.keys(BALLS).filter(function (x) { return x !== avant; });
+    var nom = Object.prototype.hasOwnProperty.call(BALLS, recue) ? recue : noms[Math.floor(Math.random() * noms.length)];
+    recue = null; ecrire(MEMO, nom); window.chargement.dessiner(nom);
+    return nom;
+  }
+  window.chargement = {
+    balls: Object.keys(BALLS),
+    dessiner: function (nom) {
+      var b = BALLS[nom];
+      document.getElementById('loaderBall').innerHTML = '<svg viewBox="0 0 100 100" style="filter:drop-shadow(0 6px 16px ' + b[0] + '66)"><clipPath id="lbc"><circle cx="50" cy="50" r="46"/></clipPath><g clip-path="url(#lbc)">' +
+        '<path d="M0 0H100V50H0Z" fill="' + b[1] + '"/><path d="M0 50H100V100H0Z" fill="' + b[2] + '"/>' + b[4] + (b[5] || '') + '<path d="M0 45H100V55H0Z" fill="' + b[3] + '"/></g>' +
+        '<circle cx="50" cy="50" r="46" fill="none" stroke="#111" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5" transform="translate(50 50) scale(1.07) translate(-50 -50)"/>' +
+        '<circle cx="50" cy="50" r="15" fill="' + b[3] + '"/><circle cx="50" cy="50" r="10" fill="#f3f4f6" stroke="#c9ced6" stroke-width="2.5"/></svg>';
+    },
+    texte: function (t) { if (txt.textContent !== t) txt.textContent = t; },
+    // ouvre l'écran et renvoie le nom de la Ball ; depart : on quitte la page (un double clic ne retire pas une autre Ball)
+    montrer: function (nb, depart) {
+      if (enRoute) return null;
+      enRoute = !!depart;
+      var nom = ball();
+      this.texte(nb > 1 ? 'Chargement des ' + nb + ' roues…' : 'Chargement de la roue…');
+      H.classList.remove('chargefin'); H.classList.add('charge'); debut = Date.now();
+      clearTimeout(secours); secours = setTimeout(this.cacher, 15000);      // connexion très lente ou erreur : on ne bloque jamais le site
+      return nom;
+    },
+    cacher: function () {
+      clearTimeout(secours); enRoute = false;
+      setTimeout(function () { H.classList.add('chargefin'); setTimeout(function () { if (H.classList.contains('chargefin')) H.classList.remove('charge', 'chargefin'); }, 300); },
+        Math.max(0, 350 - (Date.now() - debut)));                            // au moins 0,35 s : pas de clignotement
+    }
+  };
+  if (!q.has('overlay') || q.get('overlay') === '0') window.chargement.montrer(n);
+  addEventListener('pageshow', function (e) { if (e.persisted) window.chargement.cacher(); });   // retour arrière du navigateur
+})();
+</script>
 
 <div id="area">
   <div id="stage">
@@ -891,7 +960,7 @@ if (CHILD) document.documentElement.classList.add('roue');
 // sélecteur « nombre de tirages » : 1 / 3 / 6 roues
 document.querySelectorAll('#nbSel button').forEach(b => {
   const n = +b.dataset.n; b.classList.toggle('on', n === (TRIPLE ? NB : 1));
-  b.onclick = () => { if (b.classList.contains('on')) return; location.href = location.pathname + (n === 3 ? '?triple' : n === 6 ? '?six' : ''); };
+  b.onclick = () => { if (b.classList.contains('on')) return; const bl = window.chargement.montrer(n, true); if (bl) location.href = location.pathname + (n === 3 ? '?triple' : n === 6 ? '?six' : '') + '#ball=' + bl; };
 });
 const stage = $('stage'), cardsEl = $('cards'), spinBtn = $('spin'), info = $('info');
 const IMG_RE = /\.(gif|png|jpe?g|webp|avif|bmp)$/i;
@@ -2935,6 +3004,18 @@ function twitchInit(clientId, reward) {
 applyTheme();
 fit();
 initFromManifest();
+// ---- fin de l'écran de chargement : la roue (ou toutes les roues ×3 / ×6) a affiché ses premiers pokémons ----
+if (!OV) {
+  const pretes = () => TRIPLE
+    ? [...document.querySelectorAll('#wheels iframe')].filter(f => { try { const w = f.contentWindow; return w.roulette && w.document.readyState !== 'loading' && w.roulette.etat() !== 'loading'; } catch (e) { return false; } }).length
+    : (state !== 'loading' ? 1 : 0);
+  const total = TRIPLE ? NB : 1;
+  const suivi = setInterval(() => {
+    const p = pretes();
+    if (p >= total) { clearInterval(suivi); window.chargement.cacher(); }
+    else if (TRIPLE && p) window.chargement.texte('Roues prêtes : ' + p + ' / ' + total);
+  }, 80);
+}
 </script>
 </body>
 </html>
