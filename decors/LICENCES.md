@@ -21,3 +21,7 @@ Tous les éléments repris viennent de packs sous licence **CC0 1.0** (domaine p
 | montagne | [Pixel Art Mountains Parallax](https://opengameart.org/content/pixel-art-mountains-parallax) | DustDFG |
 | volcan | entièrement dessiné pour ce site | — |
 | ouvert | [Pixel Art Mountains Parallax](https://opengameart.org/content/pixel-art-mountains-parallax), [Country Side Platform Tiles](https://opengameart.org/content/country-side-platform-tiles) | DustDFG, ansimuz |
+| nuages_a, nuages_b | Pixel Art Mountains Parallax (voir « montagne ») | DustDFG |
+| nuages_c, nuages_d, nuages_e, nuages_f | Warped Ocean View, Urban Landscape, Magical Road, Space Background (voir plus haut) | ansimuz |
+
+Les fichiers `<décor>_a.png` sont des cartes d'animation faites pour ce site (eau, vent, ciel, lumières) : ils ne s'affichent pas tels quels.
