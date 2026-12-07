@@ -1645,6 +1645,7 @@ function recordDex(id, shiny, src) {
   saveDex(); verifierSucces(); if (shiny) majThemeShiny();
   majCharme(); majOvale();
   verifierVerrous();                  // Mew, Celebi, Arceus… peuvent se débloquer
+  verifierDecors();                   // décors de « Mon monde »
   if (!$('dex').classList.contains('hidden')) renderDex();
 }
 let dexPage = 0;
@@ -1820,6 +1821,13 @@ function verifierSucces(silencieux) {      // silencieux : au chargement (pas de
     if (nouveau) { try { localStorage.setItem(SUCCES_KEY, JSON.stringify(succes)); } catch (e) {} }
     if (dexSucces && !$('dex').classList.contains('hidden')) renderSucces();
   }, silencieux ? 0 : 300);
+}
+// décors de « Mon monde » débloqués par ce tirage : une bulle chacun (conditions : CLES dans monde.js)
+let _decorsTimer = null;
+function verifierDecors() {
+  if (CHILD || OV) return;
+  clearTimeout(_decorsTimer);
+  _decorsTimer = setTimeout(() => chargerMonde().then(() => mondeNouveaux().forEach((x, k) => setTimeout(() => toastSucces({ ico: x.ico, nom: x.nom, titre: '🌍 Nouveau décor dans Mon monde !' }), 700 * k)), () => {}), 1200);
 }
 const SUCC_PER = 16;
 let dexGridH = 0;                         // hauteur d'une page du Pokédex (les pages de succès prennent la même)
@@ -3018,14 +3026,16 @@ function twitchInit(clientId, reward) {
 applyTheme();
 fit();
 initFromManifest();
-// ---- « Mon monde » : monde.js n'est chargé qu'à la première ouverture ----
+// ---- « Mon monde » : monde.js n'est chargé qu'à la première ouverture, ou au premier tirage (décors à débloquer) ----
+let _monde = null;
+const chargerMonde = () => _monde || (_monde = new Promise((ok, non) => {
+  const sc = document.createElement('script'); sc.onload = ok; sc.onerror = () => { _monde = null; sc.remove(); non(); };
+  sc.src = 'monde.js?v=' + Math.floor(Date.now() / 600000); document.head.appendChild(sc);   // au plus 10 min de retard après une mise à jour
+}));
 $('mondeBtn').onclick = () => {
   if (window.ouvrirMonde) return ouvrirMonde();
-  const b = $('mondeBtn'), t = b.textContent, sc = document.createElement('script');
-  b.disabled = true; b.textContent = '🌍 Chargement…';
-  const fin = ok => { b.disabled = false; b.textContent = ok ? t : '🌍 Réessayer'; if (ok) ouvrirMonde(); else sc.remove(); };
-  sc.onload = () => fin(true); sc.onerror = () => fin(false);
-  sc.src = 'monde.js?v=' + Math.floor(Date.now() / 600000); document.head.appendChild(sc);   // au plus 10 min de retard après une mise à jour
+  const b = $('mondeBtn'); b.disabled = true; b.textContent = '🌍 Chargement…';
+  chargerMonde().then(() => { b.disabled = false; b.textContent = '🌍 Mon monde'; ouvrirMonde(); }, () => { b.disabled = false; b.textContent = '🌍 Réessayer'; });
 };
 // ---- fin de l'écran de chargement : la roue (ou toutes les roues ×3 / ×6) a affiché ses premiers pokémons ----
 if (!OV) {
