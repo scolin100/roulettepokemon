@@ -99,12 +99,12 @@
   #pdZone[hidden], #pdF[hidden], #pdFin:empty { display:none; }
   #pdFBtn.on { background:#3a2f66; border-color:#9b7bff; }
   #pdF { margin:-4px 0 14px; padding:12px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); }
-  .pdFl { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-bottom:8px; }
-  .pdFl > b { width:84px; font-size:12px; opacity:.75; font-weight:600; }
-  .pdFl button { padding:4px 9px; border-radius:999px; font-size:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:inherit; cursor:pointer; opacity:.75; }
-  .pdFl button.t { color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5); opacity:.45; }
-  .pdFl button.on { opacity:1; outline:2px solid #fff; outline-offset:-1px; background-color:#3a4570; }
-  .pdFl button.t.on { background-color:var(--c); }
+  .pdFl { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; margin-bottom:8px; }
+  .pdSel { display:flex; flex-direction:column; gap:3px; flex:1; min-width:120px; font-size:12px; }
+  .pdSel span { opacity:.75; font-weight:600; }
+  .pdSel select { padding:7px 9px; border-radius:9px; border:1px solid rgba(255,255,255,.16); background:#202741; color:inherit; font:inherit; font-size:14px; cursor:pointer; }
+  .pdSel.on select { border-color:#9b7bff; background:#3a2f66; }
+  #pdFRaz { padding:7px 12px; }
   .pdFbas { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 8px; font-size:13px; }
   .pdFbas span { flex:1; opacity:.8; }
   #pdGrille { display:grid; grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); gap:5px; max-height:300px; overflow:auto; padding-right:2px; }
@@ -179,7 +179,7 @@
     .chRes { grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); }
     .quiScene { height:190px; } .quiScene img { width:165px; height:165px; }
     .mmGrille { --c:4 !important; }
-    .pdFl > b { width:100%; } .pdFl { gap:4px; margin-bottom:6px; } .pdFl button { padding:3px 7px; font-size:11px; } #pdGrille { grid-template-columns:repeat(auto-fill, minmax(68px, 1fr)); max-height:260px; }
+    .pdSel { min-width:0; flex:1 1 30%; } .pdSel select { font-size:13px; padding:6px 4px; } #pdGrille { grid-template-columns:repeat(auto-fill, minmax(68px, 1fr)); max-height:260px; }
     .pdLigne { grid-template-columns:60px repeat(5, minmax(0, 1fr)); gap:3px; min-width:0; }
     .pdLigne > span { min-height:58px; padding:3px 2px; font-size:12px; } .pdP img { width:42px; height:42px; } .pdP small { font-size:10px; }
     .pdC small { font-size:10px; } .jxT { padding:2px 5px; font-size:11px; }
@@ -303,13 +303,14 @@
         if (i === 0) F.t1 = t[0]; if (i === 1) F.t2 = t[1] || '-'; if (i === 2) F.g = String(genDe(g)); }));
     }
     function filtres() {
-      const ch = (k, v, txt, coul) => '<button data-f="' + k + '" data-v="' + v + '" class="' + (coul ? 't' : '') + (F[k] === String(v) ? ' on' : '') + '" aria-pressed="' + (F[k] === String(v)) + '"' + (coul ? ' style="--c:' + coul + ';background:' + coul + '"' : '') + '>' + txt + '</button>';
-      const T = k => Object.keys(TYPE_FR).map(t => ch(k, t, TYPE_FR[t], TYPE_COUL[t] || '#666')).join('');
-      pdF.innerHTML =
-        '<div class="pdFl"><b>Génération</b>' + GEN_NAMES.map((n, i) => ch('g', i + 1, (i + 1) + ' · ' + n)).join('') + '</div>' +
-        '<div class="pdFl"><b>Type 1</b>' + T('t1') + '</div>' +
-        '<div class="pdFl"><b>Type 2</b>' + ch('t2', '-', 'Aucun') + T('t2') + '</div>' +
-        '<div class="pdFbas"><span id="pdFn"></span><button id="pdFRaz">Effacer</button></div><div id="pdGrille"></div>';
+      const opt = (k, v, txt) => '<option value="' + v + '"' + (F[k] === String(v) ? ' selected' : '') + '>' + txt + '</option>';
+      const T = k => Object.keys(TYPE_FR).sort((a, b) => TYPE_FR[a].localeCompare(TYPE_FR[b], 'fr')).map(t => opt(k, t, TYPE_FR[t])).join('');
+      const sel = (k, lib, html) => '<label class="pdSel' + (F[k] ? ' on' : '') + '"><span>' + lib + '</span><select data-f="' + k + '">' + html + '</select></label>';
+      pdF.innerHTML = '<div class="pdFl">' +
+        sel('g', 'Génération', opt('g', '', 'Toutes') + GEN_NAMES.map((n, i) => opt('g', i + 1, (i + 1) + ' · ' + n)).join('')) +
+        sel('t1', 'Type 1', opt('t1', '', 'Tous') + T('t1')) +
+        sel('t2', 'Type 2', opt('t2', '', 'Tous') + opt('t2', '-', 'Aucun') + T('t2')) +
+        '<button id="pdFRaz">Effacer</button></div><div class="pdFbas"><span id="pdFn"></span></div><div id="pdGrille"></div>';
       grille();
     }
     function garde(e) {
@@ -329,11 +330,11 @@
     }
     pdF.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.f) { const k = b.dataset.f; F[k] = F[k] === b.dataset.v ? '' : b.dataset.v; fMax = 60; return filtres(); }
       if (b.dataset.plus) { fMax += 120; return grille(); }
       if (b.dataset.id) { essayer(P.find(x => x.id === b.dataset.id)); return; }
       if (b.id === 'pdFRaz') { F.g = F.t1 = F.t2 = ''; inp.value = ''; sug.textContent = ''; fMax = 60; return filtres(); }
     };
+    pdF.onchange = ev => { const k = ev.target.dataset.f; if (k) { F[k] = ev.target.value; fMax = 60; filtres(); } };
     fBtn.onclick = () => { pdF.hidden = !pdF.hidden; fBtn.classList.toggle('on', !pdF.hidden); fBtn.setAttribute('aria-expanded', !pdF.hidden); if (!pdF.hidden) filtres(); };
     apresEssai = () => { auto(); fMax = 60; if (!fini) filtres(); };
     auto(); fBtn.click();                                          // ouverts par défaut
