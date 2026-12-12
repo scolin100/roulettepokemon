@@ -96,7 +96,21 @@
   .jxOpt .jxEcart { flex:1; }
   /* Pokédle */
   #pdZone { display:flex; gap:8px; margin-bottom:14px; }
-  #pdZone[hidden] { display:none; }
+  #pdZone[hidden], #pdF[hidden], #pdFin:empty { display:none; }
+  #pdFBtn.on { background:#3a2f66; border-color:#9b7bff; }
+  #pdF { margin:-4px 0 14px; padding:12px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); }
+  .pdFl { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-bottom:8px; }
+  .pdFl > b { width:84px; font-size:12px; opacity:.75; font-weight:600; }
+  .pdFl button { padding:4px 9px; border-radius:999px; font-size:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:inherit; cursor:pointer; opacity:.75; }
+  .pdFl button.t { color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5); opacity:.45; }
+  .pdFl button.on { opacity:1; outline:2px solid #fff; outline-offset:-1px; background-color:#3a4570; }
+  .pdFl button.t.on { background-color:var(--c); }
+  .pdFbas { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 8px; font-size:13px; }
+  .pdFbas span { flex:1; opacity:.8; }
+  #pdGrille { display:grid; grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); gap:5px; max-height:300px; overflow:auto; padding-right:2px; }
+  #pdGrille button { display:flex; flex-direction:column; align-items:center; gap:1px; padding:4px 2px; border-radius:9px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); color:inherit; cursor:pointer; font-size:11px; line-height:1.15; }
+  #pdGrille button:hover { background:#34406a; }
+  #pdGrille img { width:48px; height:48px; object-fit:contain; }
   .jxCherche { position:relative; flex:1; }
   #pdIn { width:100%; box-sizing:border-box; height:46px; padding:0 14px; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:#0d111d; color:#fff; font:16px system-ui, sans-serif; }
   #pdSug { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:3; border-radius:10px; background:#202741; box-shadow:0 12px 30px rgba(0,0,0,.55); overflow:hidden; }
@@ -165,6 +179,7 @@
     .chRes { grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); }
     .quiScene { height:190px; } .quiScene img { width:165px; height:165px; }
     .mmGrille { --c:4 !important; }
+    .pdFl > b { width:100%; } .pdFl { gap:4px; margin-bottom:6px; } .pdFl button { padding:3px 7px; font-size:11px; } #pdGrille { grid-template-columns:repeat(auto-fill, minmax(68px, 1fr)); max-height:260px; }
     .pdLigne { grid-template-columns:60px repeat(5, minmax(0, 1fr)); gap:3px; min-width:0; }
     .pdLigne > span { min-height:58px; padding:3px 2px; font-size:12px; } .pdP img { width:42px; height:42px; } .pdP small { font-size:10px; }
     .pdC small { font-size:10px; } .jxT { padding:2px 5px; font-size:11px; }
@@ -234,9 +249,9 @@
     try { await donneesPD(); } catch (x) { if (vue === 'pokedle') ecran('🔍 Pokédle', '<p class="jxAide">Chargement impossible. Vérifie la connexion et réessaie.</p>'); return; }
     if (!R0 || vue !== 'pokedle') return;
     const rep = defi ? duJour('pokedle') : un(P.filter(e => !SANS_SHINY.has(num(e)))), d = defi ? lire().defis.pokedle || {} : {};
-    const essais = (d.essais || []).map(id => P.find(e => e.id === id)).filter(Boolean); let fini = false, sel = 0, L = [];
+    const essais = (d.essais || []).map(id => P.find(e => e.id === id)).filter(Boolean); let fini = false, sel = 0, L = [], apresEssai = () => {};
     ecran('🔍 Pokédle · ' + (defi ? 'défi du jour' : 'partie libre'), '<p class="jxAide">Trouve le Pokémon mystère' + (defi ? ' du jour' : '') + '. Chaque essai montre ce qui correspond : <span class="pdL ok">vert</span> identique, <span class="pdL mi">orange</span> proche ou en partie, <span class="pdL ko">rouge</span> différent. ↑ : le mystère est plus récent ou plus grand, ↓ : plus ancien ou plus petit.</p>' +
-      '<div id="pdZone"><div class="jxCherche"><input id="pdIn" type="text" placeholder="Nom d’un Pokémon…" autocomplete="off" spellcheck="false" aria-label="Nom d’un Pokémon" aria-autocomplete="list" aria-controls="pdSug"><div id="pdSug" role="listbox"></div></div>' + (defi ? '' : '<button id="pdStop">Abandonner</button>') + '</div>' +
+      '<div id="pdZone"><div class="jxCherche"><input id="pdIn" type="text" placeholder="Nom d’un Pokémon…" autocomplete="off" spellcheck="false" aria-label="Nom d’un Pokémon" aria-autocomplete="list" aria-controls="pdSug"><div id="pdSug" role="listbox"></div></div><button id="pdFBtn" aria-expanded="false">🔎 Filtres</button>' + (defi ? '' : '<button id="pdStop">Abandonner</button>') + '</div><div id="pdF" hidden></div>' +
       '<div id="pdFin" aria-live="polite"></div><div class="pdTable"><div class="pdLigne pdEnt"><span>Pokémon</span><span>Type 1</span><span>Type 2</span><span>Génération</span><span>Taille</span><span>Statut</span></div><div id="pdLignes"></div></div>');
     const inp = $j('pdIn'), sug = $j('pdSug');
     function lignes(neuf) {
@@ -248,7 +263,7 @@
       });
     }
     function finir(gagne) {
-      fini = true; $j('pdZone').hidden = true; const n = essais.length;
+      fini = true; $j('pdZone').hidden = true; $j('pdF').hidden = true; const n = essais.length;
       $j('pdFin').innerHTML = resultat(rep, gagne, (gagne ? 'Bravo, c’était ' : 'C’était ') + esc(nom(rep)) + ' !', (gagne ? 'Trouvé en ' + n + ' essai' + (n > 1 ? 's' : '') + '.' : 'Pas trouvé cette fois.') + (defi && gagne ? gain(rep) : ''),
         (defi && gagne ? '<button id="pdPart">📋 Copier le résultat</button>' : '') + (defi ? '' : '<button class="pri" id="pdRe">Nouvelle partie</button>'));
       const re = $j('pdRe'); if (re) re.onclick = () => pokedle(false);
@@ -262,7 +277,7 @@
       essais.push(g); inp.value = ''; sug.textContent = ''; L = [];
       const ok = g === rep;
       if (defi) maj(s => { s.defis.pokedle = { essais: essais.map(x => x.id), fini: ok ? 1 : 0 }; });
-      lignes(true);
+      lignes(true); apresEssai();
       if (ok) { fini = true; if (defi) gagner('pokedle', rep); tard(() => finir(true), 1000); } else inp.focus();
     }
     function proposer() {
@@ -279,6 +294,50 @@
     };
     sug.onmousedown = ev => { const o = ev.target.closest('[data-i]'); if (o) { ev.preventDefault(); essayer(L[+o.dataset.i]); } };
     const st = $j('pdStop'); if (st) st.onclick = () => { if (!fini) { lignes(false); finir(false); } };
+    // ---- filtres (génération, type 1, type 2) : retrouver un Pokémon sans connaître les 1025 noms par cœur ;
+    //      une case trouvée (verte) dans un essai règle le filtre correspondant par défaut ----
+    const F = { g: '', t1: '', t2: '' }; let fMax = 60;
+    const pdF = $j('pdF'), fBtn = $j('pdFBtn');
+    function auto() {
+      essais.forEach(g => comparer(g, rep).forEach((x, i) => { if (x.c !== 'ok') return; const t = types(g);
+        if (i === 0) F.t1 = t[0]; if (i === 1) F.t2 = t[1] || '-'; if (i === 2) F.g = String(genDe(g)); }));
+    }
+    function filtres() {
+      const ch = (k, v, txt, coul) => '<button data-f="' + k + '" data-v="' + v + '" class="' + (coul ? 't' : '') + (F[k] === String(v) ? ' on' : '') + '" aria-pressed="' + (F[k] === String(v)) + '"' + (coul ? ' style="--c:' + coul + ';background:' + coul + '"' : '') + '>' + txt + '</button>';
+      const T = k => Object.keys(TYPE_FR).map(t => ch(k, t, TYPE_FR[t], TYPE_COUL[t] || '#666')).join('');
+      pdF.innerHTML =
+        '<div class="pdFl"><b>Génération</b>' + GEN_NAMES.map((n, i) => ch('g', i + 1, (i + 1) + ' · ' + n)).join('') + '</div>' +
+        '<div class="pdFl"><b>Type 1</b>' + T('t1') + '</div>' +
+        '<div class="pdFl"><b>Type 2</b>' + ch('t2', '-', 'Aucun') + T('t2') + '</div>' +
+        '<div class="pdFbas"><span id="pdFn"></span><button id="pdFRaz">Effacer</button></div><div id="pdGrille"></div>';
+      grille();
+    }
+    function garde(e) {
+      if (essais.includes(e)) return false;
+      const t = types(e);
+      if (F.g && String(genDe(e)) !== F.g) return false;
+      if (F.t1 && t[0] !== F.t1) return false;
+      if (F.t2 && (t[1] || '-') !== F.t2) return false;
+      const q = sans(inp.value.trim()); return !q || sans(nom(e)).includes(q);
+    }
+    function grille() {
+      if (pdF.hidden) return;
+      const G = P.filter(garde).sort((a, b) => num(a) - num(b) || nom(a).localeCompare(nom(b), 'fr')), z = $j('pdGrille');
+      $j('pdFn').textContent = G.length + ' Pokémon correspond' + (G.length > 1 ? 'ent' : '') + (G.length > fMax ? ' (les ' + fMax + ' premiers affichés)' : '');
+      z.innerHTML = G.slice(0, fMax).map(e => '<button data-id="' + esc(e.id) + '" title="' + esc(nom(e)) + '"><img loading="lazy" src="' + img(e) + '" alt="">' + esc(nom(e)) + '</button>').join('') +
+        (G.length > fMax ? '<button data-plus="1" style="justify-content:center">Afficher plus…</button>' : '');
+    }
+    pdF.onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.f) { const k = b.dataset.f; F[k] = F[k] === b.dataset.v ? '' : b.dataset.v; fMax = 60; return filtres(); }
+      if (b.dataset.plus) { fMax += 120; return grille(); }
+      if (b.dataset.id) { essayer(P.find(x => x.id === b.dataset.id)); return; }
+      if (b.id === 'pdFRaz') { F.g = F.t1 = F.t2 = ''; inp.value = ''; sug.textContent = ''; fMax = 60; return filtres(); }
+    };
+    fBtn.onclick = () => { pdF.hidden = !pdF.hidden; fBtn.classList.toggle('on', !pdF.hidden); fBtn.setAttribute('aria-expanded', !pdF.hidden); if (!pdF.hidden) filtres(); };
+    apresEssai = () => { auto(); fMax = 60; if (!fini) filtres(); };
+    auto(); fBtn.click();                                          // ouverts par défaut
+    inp.addEventListener('input', grille);
     lignes(false);
     if (essais.includes(rep)) finir(true); else inp.focus({ preventScroll: true });
   }
