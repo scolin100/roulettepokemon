@@ -591,6 +591,7 @@
   html:not(.ov):not(.roue) .duo:not(:has(button:not([hidden]))) { display:none; }
   html:not(.ov):not(.roue) #opts .duo button { flex:1; min-width:0; padding:8px 6px; font-size:11.5px; line-height:1.2; gap:6px; text-align:left; }
   html:not(.ov):not(.roue) #opts .duo button img { width:22px; height:22px; }
+  html:not(.ov):not(.roue) #opts .duo.jm button { padding:10px 6px; font-size:14px; text-align:center; justify-content:center; }
   html:not(.ov):not(.roue) .reg { display:flex; gap:6px; margin-top:auto; padding-top:12px; border-top:1px solid var(--pk-line); }
   html:not(.ov):not(.roue) .reg .themeRow { flex:1; min-width:0; }
   html:not(.ov):not(.roue) .reg #themeSel { height:100%; padding:8px 8px; font-size:12.5px; }
@@ -712,7 +713,7 @@
     <button id="yearBtn"><span class="ti">🗓️</span>Calendrier</button>
     <button id="faqBtn"><span class="ti">❓</span>FAQ</button>
   </div>
-  <button id="mondeBtn">🌍 Mon monde</button>
+  <div class="duo jm"><button id="mondeBtn">🌍 Mon monde</button><button id="jeuxBtn">🎮 Mini-jeux</button></div>
   <div class="duo"><button id="charmeBtn" hidden></button><button id="oeufBtn" hidden></button></div>
   <div class="reg">
   <div class="themeRow"><label for="themeSel">🎨 Thème</label>
@@ -1152,10 +1153,18 @@ const BOOST_EVENTS = [
 ];
 const evRanges = (ev, y) => ev.ranges ? ev.ranges(y) : [ev.range(y)];
 BOOST_EVENTS.forEach(ev => { ev.when = now => { const y = now.getFullYear(); return [y - 1, y].some(yy => evRanges(ev, yy).some(r => now >= r[0] && now <= r[1])); }; });
+// mini-jeux : le Pokémon du jour d'un défi réussi est boosté jusqu'à minuit (jeux.js écrit « boosts » dans roulette_jeux)
+const jourLocal = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function boostsJeux() {
+  try { const s = JSON.parse(localStorage.getItem('roulette_jeux') || '{}') || {}; return s.jour === jourLocal() && s.boosts ? Object.values(s.boosts) : []; } catch (e) { return []; }
+}
+const boostJeu = entry => !!entry && !window.__OVL && boostsJeux().some(id => parseInt(id, 10) === fileInfo(entry).n);
 function shinyOdds(entry) {
-  if (window.__TOUT) return charmeActif() ? 16 : 2048;   // test : 1/16 avec le Charme Chroma, sinon 1/2048
+  const bj = boostJeu(entry);
+  if (window.__TOUT) return charmeActif() ? 16 : bj ? BOOST_ODDS : 2048;   // test : 1/16 avec le Charme Chroma, sinon 1/2048
   if (SHINY_ODDS <= 0) return 0;
   const k = charmeActif() ? 2 : 1;                 // Charme Chroma : chances doublées (1/1024, 1/256 aux événements)
+  if (bj) return Math.min(SHINY_ODDS, BOOST_ODDS) / k;
   if (entry) {
     const f = fileInfo(entry), now = new Date();
     if (f.n != null && BOOST_EVENTS.some(ev => ev.when(now) && ev.match(f.n, f.form))) return Math.min(SHINY_ODDS, BOOST_ODDS) / k;
@@ -2170,6 +2179,8 @@ function renderCal() {
   const now = new Date(), y = now.getFullYear();
   const k = charmeActif() ? 2 : 1, odds = Math.min(SHINY_ODDS || BOOST_ODDS, BOOST_ODDS) / k;
   $('calNote').textContent = SHINY_ODDS > 0 ? "Les jours indiqués, les pokémons concernés passent à 1 chance sur " + odds + " d'être shiny (au lieu de 1 sur " + SHINY_ODDS / k + ")." + (k > 1 ? " (Charme Chroma activé)" : "") : "Les shinys sont désactivés.";
+  { const B = boostsJeux().map(id => fullList.find(e => e.id === id)).filter(Boolean);   // gagnés dans les mini-jeux
+    if (B.length) $('calNote').textContent += ' Mini-jeux : ' + B.map(e => dexPretty(cleanName(e.id))).join(', ') + ' ' + (B.length > 1 ? 'sont boostés' : 'est boosté') + ' aujourd\u2019hui, jusqu\u2019à minuit.'; }
   const list = $('calList'); list.innerHTML = '';
   // couleurs : chaque événement prend la couleur d'accent de son thème ; la carte en cours prend celle du thème actuel — seulement si elle est lisible sur le fond des cartes
   const CARD_BG = [26, 31, 44];
@@ -2359,6 +2370,7 @@ $('sheetBack').onclick = closeSheet;
 spinBtn.onclick = () => { closeSheet(); spin(); };
 addEventListener('keydown', e => {
   if (window.mondeOuvert && mondeOuvert()) { if (e.key === 'Escape') mondeEchap(); return; }   // « Mon monde » ouvert
+  if (window.jeuxOuvert && jeuxOuvert()) { if (e.key === 'Escape') jeuxEchap(); return; }      // mini-jeux ouverts
   if (!$('mem').classList.contains('hidden')) { if (e.key === 'Escape') closeMem(); return; }  // fenêtre mémoire ouverte
   if (!$('tri').classList.contains('hidden')) { if (e.key === 'Escape') closeTri(); return; }
   if (!$('year').classList.contains('hidden')) { if (e.key === 'Escape') { if (yMonth != null) { yMonth = null; renderYear(); } else closeYear(); } return; }
@@ -3036,6 +3048,17 @@ $('mondeBtn').onclick = () => {
   if (window.ouvrirMonde) return ouvrirMonde();
   const b = $('mondeBtn'); b.disabled = true; b.textContent = '🌍 Chargement…';
   chargerMonde().then(() => { b.disabled = false; b.textContent = '🌍 Mon monde'; ouvrirMonde(); }, () => { b.disabled = false; b.textContent = '🌍 Réessayer'; });
+};
+// ---- mini-jeux : jeux.js n'est chargé qu'à la première ouverture ----
+let _jeux = null;
+const chargerJeux = () => _jeux || (_jeux = new Promise((ok, non) => {
+  const sc = document.createElement('script'); sc.onload = ok; sc.onerror = () => { _jeux = null; sc.remove(); non(); };
+  sc.src = 'jeux.js?v=' + Math.floor(Date.now() / 600000); document.head.appendChild(sc);
+}));
+$('jeuxBtn').onclick = () => {
+  closeSheet(); if (window.ouvrirJeux) return ouvrirJeux();
+  const b = $('jeuxBtn'); b.disabled = true; b.textContent = '🎮 Chargement…';
+  chargerJeux().then(() => { b.disabled = false; b.textContent = '🎮 Mini-jeux'; ouvrirJeux(); }, () => { b.disabled = false; b.textContent = '🎮 Réessayer'; });
 };
 // ---- fin de l'écran de chargement : la roue (ou toutes les roues ×3 / ×6) a affiché ses premiers pokémons ----
 if (!OV) {
