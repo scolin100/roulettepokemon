@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.ouvrirJeux) return;
-  const CLE = 'roulette_jeux', QUI_N = 10, QUI_MIN = 8, MEMO_MAX = 20, CH_N = 4;
+  const CLE = 'roulette_jeux', QUI_CHOIX = 8, MEMO_MAX = 20, CH_N = 4;
   const SANS_SHINY = new Set([1010, 1017, 1022, 1023, 1025]);            // pas de shiny dans les jeux : jamais Pokémon du jour
   // table des types : attaquant → types sur lesquels il est super efficace
   const SE = { fire: ['grass', 'ice', 'bug', 'steel'], water: ['fire', 'ground', 'rock'], electric: ['water', 'flying'], grass: ['water', 'ground', 'rock'],
@@ -15,7 +15,7 @@
     dragon: ['dragon'], dark: ['psychic', 'ghost'], steel: ['ice', 'rock', 'fairy'], fairy: ['fighting', 'dragon', 'dark'] };
   const JEUX = {
     pokedle: { ico: '🔍', nom: 'Pokédle', desc: 'Devine le Pokémon mystère grâce aux indices : types, génération, taille et rareté.', defi: 'Le mystère du jour est le Pokémon du jour. Essais illimités.', cache: true },
-    qui: { ico: '❓', nom: 'Qui est-ce ?', desc: 'Reconnais les Pokémon à leur silhouette.', defi: '10 silhouettes, il en faut 8 justes, une seule tentative par jour. Le Pokémon du jour est la dernière.', cache: true },
+    qui: { ico: '❓', nom: 'Qui est-ce ?', desc: 'Reconnais les Pokémon à leur silhouette.', defi: 'Une seule silhouette, celle du Pokémon du jour, et 8 propositions qui lui ressemblent. Une seule tentative.', cache: true },
     memory: { ico: '🃏', nom: 'Mémory', desc: 'Retrouve chaque Pokémon et sa version shiny.', defi: '8 paires en ' + MEMO_MAX + ' coups au plus. Essais illimités.' },
     chaine: { ico: '🔗', nom: 'Chaîne de purification', desc: 'Inspirée de la salle de purification de Pokémon XD : ferme une boucle de types super efficaces.', defi: 'Boucle de 4, le Pokémon du jour est imposé en premier.' }
   };
@@ -349,44 +349,52 @@
     for (const e of [...A.filter(e => types(e).some(x => t.includes(x))), ...A]) { if (out.length >= n) break; if (!out.some(x => num(x) === num(e))) out.push(e); }
     return out;
   }
-  function qui(defi) {
-    const s = lire(), M = miens(); let pool = P, rep = null, verrou = false, serie = 0, i = 0, bons = 0, liste = [];
-    if (defi) {
-      const dj = duJour('qui'), d = s.defis.qui || {};
-      liste = unique(melange(P.filter(e => num(e) !== num(dj)), rngDe(jourLocal() + '|qui|serie'))).slice(0, QUI_N - 1).concat([dj]);
-      i = d.i || 0; bons = d.bons || 0;
-    }
+  function sosies(rep, n, R) {                                    // défi du jour : leurres qui ressemblent (types, taille, génération)
+    const t = types(rep), H = window.MONDE_DATA ? MONDE_DATA.hn : null, h0 = H ? H[num(rep)] || 0 : 0, g0 = genDe(rep);
+    const note = e => { let x = 3 * types(e).filter(y => t.includes(y)).length + (types(e)[0] === t[0] ? 1 : 0) + (genDe(e) === g0 ? 2 : 0);
+      if (H && h0) { const r = Math.abs((H[num(e)] || 0) - h0) / h0; x += r <= .2 ? 3 : r <= .5 ? 1.5 : 0; } return x + R() * 1.5; };
+    const A = P.filter(e => num(e) !== num(rep)).map(e => [note(e), e]).sort((a, b) => b[0] - a[0]), out = [];
+    for (const [, e] of A) { if (out.length >= n) break; if (!out.some(x => num(x) === num(e))) out.push(e); }
+    return out;
+  }
+  async function qui(defi) {
+    if (defi) { ecran('❓ Qui est-ce ? · défi du jour', '<p class="jxAide">Chargement…</p>'); try { await chargerMonde(); } catch (x) {} if (vue !== 'qui') return; }
+    const s = lire(), M = miens(); let pool = P, rep = null, verrou = false, serie = 0;
+    const dj = defi ? duJour('qui') : null, d0 = defi ? s.defis.qui || {} : {};
     const opts = defi ? '' : '<div class="jxOpt"><span>Pokémon :</span><button data-p="tous" class="on">Tous</button><button data-p="miens"' + (M.length < 10 ? ' disabled title="Il faut au moins 10 Pokémon dans ton Pokédex"' : '') + '>Mon Pokédex (' + M.length + ')</button></div>';
     ecran('❓ Qui est-ce ? · ' + (defi ? 'défi du jour' : 'partie libre'), opts + '<div id="quiJeu"><div class="quiHaut"><span id="quiInfo"></span><span id="quiScore"></span></div><div class="quiScene"><img id="quiImg" class="sil" alt="Silhouette d’un Pokémon mystère"></div><p id="quiMsg" class="quiMsg" aria-live="polite"></p><div id="quiChoix" class="quiChoix"></div></div><div id="quiFin"></div>');
     document.querySelectorAll('#jxCorps [data-p]').forEach(b => b.onclick = () => {
       pool = b.dataset.p === 'miens' ? M : P; document.querySelectorAll('#jxCorps [data-p]').forEach(x => x.classList.toggle('on', x === b)); serie = 0; $j('quiFin').textContent = ''; tour();
     });
-    function bilan(nouveau) {
-      const dj = liste[QUI_N - 1], ok = bons >= QUI_MIN;
-      if (nouveau) { maj(s => { s.defis.qui = { i, bons, fini: 1 }; }); if (ok) gagner('qui', dj); }
-      $j('quiJeu').hidden = true;
-      $j('quiFin').innerHTML = resultat(dj, ok, bons + ' / ' + QUI_N + ' : ' + (ok ? 'défi réussi !' : 'défi raté'), 'Le Pokémon du jour était <b>' + esc(nom(dj)) + '</b>.' + (ok ? gain(dj) : ' Il fallait ' + QUI_MIN + ' bonnes réponses. Nouveau défi demain, et la partie libre pour s’entraîner !'), '<button class="pri" id="quiLibre">Partie libre</button>');
+    function bilan(choix, nouveau) {
+      const ok = choix === dj.id;
+      if (nouveau) { maj(s => { s.defis.qui = { choix, fini: 1 }; }); if (ok) gagner('qui', dj); }
+      const e = P.find(x => x.id === choix);
+      $j('quiFin').innerHTML = resultat(dj, ok, ok ? 'Bien vu, c’était ' + esc(nom(dj)) + ' !' : 'Raté, c’était ' + esc(nom(dj)) + '.',
+        (ok ? gain(dj).replace(/^<br>/, '') : 'Tu avais choisi ' + esc(e ? nom(e) : '?') + '. Nouveau défi demain, et la partie libre pour s’entraîner !'), '<button class="pri" id="quiLibre">Partie libre</button>');
       $j('quiLibre').onclick = () => qui(false);
     }
     function tour() {
-      if (defi && i >= QUI_N) return bilan(!lire().defis.qui || !lire().defis.qui.fini);
       verrou = false; $j('quiJeu').hidden = false;
-      const R = defi ? rngDe(jourLocal() + '|qui|' + i) : Math.random;
-      rep = defi ? liste[i] : un(pool.filter(e => !rep || num(e) !== num(rep)));
-      const ch = melange([rep, ...leurres(rep, 3, R)], R), im = $j('quiImg');
+      const R = defi ? rngDe(jourLocal() + '|qui|choix') : Math.random;
+      rep = defi ? dj : un(pool.filter(e => !rep || num(e) !== num(rep)));
+      const ch = defi ? melange([rep, ...sosies(rep, QUI_CHOIX - 1, R)], R) : melange([rep, ...leurres(rep, 3, R)], R), im = $j('quiImg');
       im.className = 'sil'; im.src = img(rep); $j('quiMsg').textContent = '';
-      $j('quiInfo').textContent = defi ? 'Silhouette ' + (i + 1) + ' / ' + QUI_N : 'Série : ' + serie;
-      $j('quiScore').textContent = defi ? bons + ' juste' + (bons > 1 ? 's' : '') + ' (il en faut ' + QUI_MIN + ')' : 'Record : ' + (lire().stats.qui || 0);
-      const z = $j('quiChoix'); z.innerHTML = ch.map((e, k) => '<button data-k="' + k + '">' + esc(nom(e)) + '</button>').join('');
+      $j('quiInfo').textContent = defi ? 'Pokémon du jour · une seule tentative' : 'Série : ' + serie;
+      $j('quiScore').textContent = defi ? QUI_CHOIX + ' propositions' : 'Record : ' + (lire().stats.qui || 0);
+      const z = $j('quiChoix'); z.classList.toggle('huit', !!defi); z.innerHTML = ch.map((e, k) => '<button data-k="' + k + '">' + esc(nom(e)) + '</button>').join('');
       z.querySelectorAll('button').forEach(b => b.onclick = () => repondre(ch[+b.dataset.k], b));
+      if (defi && d0.fini && d0.choix) {                          // déjà joué aujourd'hui : on remontre la réponse
+        const e = ch.find(x => x.id === d0.choix); repondre(e || ch[0], z.querySelector('[data-k="' + Math.max(0, ch.indexOf(e)) + '"]'), true);
+      }
     }
-    function repondre(e, b) {
+    function repondre(e, b, deja) {
       if (verrou) return; verrou = true; const ok = e === rep;
       $j('quiImg').className = '';
       $j('quiChoix').querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === nom(rep)) x.classList.add('bon'); });
       if (!ok) b.classList.add('faux');
       $j('quiMsg').textContent = (ok ? '✔ Oui, c’est ' : '✘ Non, c’était ') + nom(rep) + ' !';
-      if (defi) { i++; bons += ok; maj(s => { s.defis.qui = { i, bons }; }); tard(tour, 1700); }
+      if (defi) bilan(e.id, !deja);
       else if (ok) { serie++; tard(tour, 1300); }
       else {
         const rec = lire().stats.qui || 0; if (serie > rec) maj(s => { s.stats.qui = serie; });
