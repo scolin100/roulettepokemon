@@ -127,7 +127,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   document.head.appendChild(css);
 
   const M = window.MONDE_DATA, DECORS = window.MONDE_DECORS, CLE = 'roulette_monde';
-  const IMG = n => 'decors/' + n + '.png?v=5';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
+  const IMG = n => 'decors/' + n + '.png?v=6';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
   const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h = (a, b) => a + Math.random() * (b - a), un = t => t[Math.floor(Math.random() * t.length)];
   const num = id => parseInt(id, 10);
