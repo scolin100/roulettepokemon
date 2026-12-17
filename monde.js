@@ -229,8 +229,9 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   }
   // taille crédible : taille réelle adoucie (comme dans la scène OBS), un peu plus petite au loin
   function dimensionner(p) {
-    const u = Math.min(H / 1080, W / 760), dm = M.hf[p.vid || p.id] || M.hn[num(p.id)] || 10;
-    const cible = Math.max(50, Math.min(330, 150 * Math.pow(dm / 10, .45))) * u * (p.lieu === 'sol' ? 1 : .85) * (p.k || 1);
+    const f = p.vid || p.id, gm = / (gigamax|infinimax)\.gif$/i.test(f), u = Math.min(H / 1080, W / 760);
+    const dm = gm ? (/infinimax/i.test(f) ? 1000 : 250) : (M.hf[f] || M.hn[num(f)] || 10) * (/ méga( [xyz])?\.gif$/i.test(f) && !M.hf[f] ? 1.15 : 1);   // Gigamax : plus de 20 m, Infinimax : plus de 100 m
+    const cible = Math.max(50, Math.min(gm ? 470 : 330, 150 * Math.pow(dm / 10, .45))) * u * (p.lieu === 'sol' ? 1 : .85) * (p.k || 1);
     const [x0, y0, x1, y1] = p.boite, ech = Math.min(cible / Math.max(y1 - y0, (x1 - x0) * .8), W * .6 / (x1 - x0));
     p.l = (x1 - x0) * ech; p.h = (y1 - y0) * ech; p.u = u;
     Object.assign(p.img.style, { width: p.nw * ech + 'px', height: p.nh * ech + 'px', left: -x0 * ech + 'px', top: -y0 * ech + 'px' });
@@ -969,9 +970,9 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
     }, true, '', .4); }
     // --- la nuit noire d'Éthernatos
     { const e = T(890), za = cat(888, '!suprême'), zm = cat(889, '!suprême'); if (e && za && zm && D.sol && D.ciel) aj('nuit noire', async () => {
-      await fuir(); const v = voile('linear-gradient(rgba(120,0,30,.62), rgba(60,0,40,.5))'); noir = true; lumiere(); const pe = await surgir(e, 'ciel', W / 2, air(.44)), inf = aMega('0890 - éthernatos infinimax.gif'); if (pe) { secousse(1500); await dort(1400); pe.k = 1.6; if (inf) await forme(pe, inf, 0, 1.8); else dimensionner(pe); await dort(1200); }
+      await fuir(); const v = voile('linear-gradient(rgba(120,0,30,.62), rgba(60,0,40,.5))'); noir = true; lumiere(); const pe = await surgir(e, 'ciel', W / 2, air(.44)), inf = aMega('0890 - éthernatos infinimax.gif'); if (pe) { secousse(1500); await dort(1400); pe.k = 1.6; if (inf) await forme(pe, inf, 0, 1.15); else dimensionner(pe); await dort(1200); }
       const G = Object.values(CAT).map(v => v[0]).filter(o => num(o.e.id) !== 890 && place(o.e.id, D) === 'sol').map(o => [o, (MEGAS_OF[o.e.id] || []).find(m => / gigamax$/i.test(m.name) && aMega(m.id))]).filter(x => x[1]).sort(() => Math.random() - .5).slice(0, 2), P = [];
-      for (let i = 0; i < G.length; i++) { const p = await surgir(G[i][0], 'sol', i ? W + 160 * u : -160 * u, sol(.35)); if (!p) continue; await aller(p, i ? W * .82 : W * .18, null, 260); p.sens = i ? -1 : 1; secousse(800); await forme(p, G[i][1], 0, 2.1); P.push(p); }
+      for (let i = 0; i < G.length; i++) { const p = await surgir(G[i][0], 'sol', i ? W + 160 * u : -160 * u, sol(.35)); if (!p) continue; await aller(p, i ? W * .82 : W * .18, null, 260); p.sens = i ? -1 : 1; secousse(800); await forme(p, G[i][1], 0); P.push(p); }
       await dort(900); const Z = []; for (const [o, f, x] of [[za, '0888 - zacian épée suprême.gif', .4], [zm, '0889 - zamazenta bouclier suprême.gif', .6]]) { const s = tienne(f) || o, p = await surgir(s, 'sol', W * x, sol(.75)); if (p) { await p.corps.animate([{ translate: '0 ' + -H + 'px' }, { translate: '0 0' }], { duration: 420, easing: 'ease-in' }).finished; secousse(350); emote(p, '⚔️'); Z.push(p); } }
       for (let i = 0; i < Math.min(P.length, Z.length); i++) { await aller(Z[i], P[i].x + (i ? -1 : 1) * P[i].l * .5, sol(.5), 800); emote(P[i], '💥'); await normal(P[i]); emote(P[i], '❤️'); partir(P[i]); await aller(Z[i], W * (i ? .6 : .4), sol(.75), 600); }
       if (pe) { for (let i = 0; i < 4 && Z.length; i++) { const z = Z[i % Z.length]; z.saut = 1; await aller(z, W / 2 + (i % 2 ? 1 : -1) * 60 * u, sol(.1), 800); eclair('rgba(255,120,150,.5)'); emote(pe, '💥'); secousse(400); await aller(z, W * (i % 2 ? .6 : .4), sol(.75), 600); } await normal(pe); dimensionner(pe); emote(pe, '💫'); await dort(900); aller(pe, W + 300 * u, barre + 100, 700).then(() => effacer(pe, 10)); }
