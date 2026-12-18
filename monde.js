@@ -8,7 +8,7 @@ window.MONDE_DECORS = {
   ville: {"code": "V", "nom": "Ville", "ico": "🏙️", "ciel": [0.04, 0.37], "eau": null, "sol": [0.844, 0.975], "nuit": 1, "anim": {"nuages": "j", "vent": 4, "nuitImg": 1}},
   plage: {"code": "L", "nom": "Plage", "ico": "🏖️", "ciel": [0.04, 0.393], "eau": [0.537, 0.707], "sol": [0.8, 0.975], "nuit": 1, "anim": {"nuages": "k", "vent": 3, "calme": 1}},
   desert: {"code": "D", "nom": "Désert", "ico": "🏜️", "ciel": [0.04, 0.311], "eau": null, "sol": [0.781, 0.975], "nuit": 1, "anim": {"nuages": "z"}},
-  marais: {"code": "S", "nom": "Marais", "ico": "🐸", "ciel": [0.1, 0.46], "eau": [0.69, 0.765], "sol": [0.82, 0.975], "nuit": 1, "effet": "lucioles", "anim": {"eau": 0.6, "brume": [0.659, 0.769, 0.596, 0.42], "brumeY": [110, 225]}},
+  marais: {"code": "S", "nom": "Marais", "ico": "🐸", "ciel": [0.03, 0.23], "eau": [0.589, 0.833], "sol": [0.9, 0.975], "nuit": 1, "effet": "lucioles", "anim": {"nuages": "z", "eau": 0.6, "brume": [0.706, 0.8, 0.643, 0.38], "brumeY": [100, 160], "calme": 2}},
   automne: {"code": "A", "nom": "Bois d'automne", "ico": "🍂", "ciel": [0.08, 0.42], "eau": null, "sol": [0.8, 0.975], "nuit": 1, "anim": {"rais": [1.0, 0.847, 0.565, 0.26]}, "effet": "feuilles"},
   montagne: {"code": "N", "nom": "Haute montagne", "ico": "⛰️", "ciel": [0.05, 0.42], "eau": null, "sol": [0.74, 0.975], "nuit": 1, "anim": {"nuages": "a", "vent": 8, "ombre": 0.17}},
   grotte: {"code": "G", "nom": "Grotte de cristal", "ico": "💎", "ciel": [0.1, 0.45], "eau": null, "sol": [0.79, 0.975], "nuit": 0, "effet": "gouttes", "anim": {"brume": [0.282, 0.471, 0.659, 0.34], "brumeY": [150, 262]}},
@@ -127,7 +127,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   document.head.appendChild(css);
 
   const M = window.MONDE_DATA, DECORS = window.MONDE_DECORS, CLE = 'roulette_monde';
-  const IMG = n => 'decors/' + n + '.png?v=19';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
+  const IMG = n => 'decors/' + n + '.png?v=21';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
   const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h = (a, b) => a + Math.random() * (b - a), un = t => t[Math.floor(Math.random() * t.length)];
   const num = id => parseInt(id, 10);
@@ -353,7 +353,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
     float raf=smoothstep(.25,.8,fbm(vec2(p.x*.012-t*.55,p.y*.008+t*.05)));
     if(k.g>.02){float amp=k.g*4.; q.x+=floor(amp*(raf*1.3+.25)*(.5+.5*sin(p.x*.11+p.y*.17-t*3.1+h1(floor(p.x/9.))*4.))+.35);}
     if(chaleur>0.) q.x+=floor(sin(p.y*1.1+t*4.)*chaleur*exp(-abs(p.y-140.)/26.)*1.5+.5);
-    if(eau){ q.x+=floor((sin(p.y*.55+t*1.2*vEau)*2.+sin(p.y*.21-t*.8*vEau+p.x*.03)*1.6+(h1(p.y)-.35)*5.*t*vEau)*(1.-.7*calme)+.5); if(lit(K,q).r<.75) q=p; }
+    if(eau){ float kc=1.-.7*min(calme,1.); q.x+=floor((sin(p.y*.55+t*1.2*vEau)*2.+sin(p.y*.21-t*.8*vEau+p.x*.03)*1.6)*kc*(calme>1.5?.5:1.)+(calme>1.5?0.:(h1(p.y)-.35)*5.*t*vEau*kc)+.5);   // calme 2 : léger miroitement, sans glissement des lignes (reflets nets) if(lit(K,q).r<.75) q=p; }
     if(rive&&p.y<185.) q.y+=floor(sin(t*1.1+floor(p.x/60.)*2.)*1.2+.5);                                        // glaçons et nénuphars flottent
     if(rive||(eau&&lit(K,p+vec2(0,4)).r<.75)) q.y+=floor(sin(t*.9+p.x*.025)*1.6+sin(t*.5-p.x*.011)*1.4+.5);   // la vague monte et redescend sur la rive
     vec3 c=lit(B,q).rgb; float em=0.; float m=nimg*smoothstep(.6,1.,nuit);   // m : part de l'image de nuit peinte (ville)
