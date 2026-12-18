@@ -6,7 +6,7 @@ window.MONDE_DECORS = {
   prairie: {"code": "P", "nom": "Prairie", "ico": "🌼", "ciel": [0.04, 0.267], "eau": [0.685, 0.748], "sol": [0.781, 0.975], "nuit": 1, "anim": {"nuages": "h", "vent": 4, "ombre": 0.13}},
   foret: {"code": "F", "nom": "Forêt enchantée", "ico": "🌲", "ciel": [0.04, 0.256], "eau": [0.748, 0.807], "sol": [0.841, 0.975], "nuit": 1, "effet": "lucioles", "anim": {"nuages": "i", "vent": 3}},
   ville: {"code": "V", "nom": "Ville", "ico": "🏙️", "ciel": [0.04, 0.37], "eau": null, "sol": [0.844, 0.975], "nuit": 1, "anim": {"nuages": "j", "vent": 4, "nuitImg": 1}},
-  plage: {"code": "L", "nom": "Plage", "ico": "🏖️", "ciel": [0.04, 0.393], "eau": [0.537, 0.707], "sol": [0.8, 0.975], "nuit": 1, "anim": {"nuages": "k", "vent": 3, "voilier": 127, "calme": 1}},
+  plage: {"code": "L", "nom": "Plage", "ico": "🏖️", "ciel": [0.04, 0.393], "eau": [0.537, 0.707], "sol": [0.8, 0.975], "nuit": 1, "anim": {"nuages": "k", "vent": 3, "calme": 1}},
   desert: {"code": "D", "nom": "Désert", "ico": "🏜️", "ciel": [0.05, 0.34], "eau": null, "sol": [0.66, 0.975], "nuit": 1, "effet": "sable", "anim": {"nuages": "b", "vent": 3, "chaleur": 1}},
   marais: {"code": "S", "nom": "Marais", "ico": "🐸", "ciel": [0.1, 0.46], "eau": [0.69, 0.765], "sol": [0.82, 0.975], "nuit": 1, "effet": "lucioles", "anim": {"eau": 0.6, "brume": [0.659, 0.769, 0.596, 0.42], "brumeY": [110, 225]}},
   automne: {"code": "A", "nom": "Bois d'automne", "ico": "🍂", "ciel": [0.08, 0.42], "eau": null, "sol": [0.8, 0.975], "nuit": 1, "anim": {"rais": [1.0, 0.847, 0.565, 0.26]}, "effet": "feuilles"},
