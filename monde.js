@@ -5,7 +5,7 @@ window.MONDE_DECORS = {
   ouvert: {"code": "*", "nom": "Monde ouvert", "ico": "🌍", "ciel": [0.04, 0.23], "eau": [0.496, 0.7], "sol": [0.763, 0.975], "nuit": 1, "anim": {"nuages": "g", "vent": 5}},
   prairie: {"code": "P", "nom": "Prairie", "ico": "🌼", "ciel": [0.04, 0.267], "eau": [0.685, 0.748], "sol": [0.781, 0.975], "nuit": 1, "anim": {"nuages": "h", "vent": 4, "ombre": 0.13}},
   foret: {"code": "F", "nom": "Forêt enchantée", "ico": "🌲", "ciel": [0.04, 0.256], "eau": [0.748, 0.807], "sol": [0.841, 0.975], "nuit": 1, "effet": "lucioles", "anim": {"nuages": "i", "vent": 3}},
-  ville: {"code": "V", "nom": "Ville", "ico": "🏙️", "ciel": [0.04, 0.37], "eau": null, "sol": [0.844, 0.975], "nuit": 1, "anim": {"nuages": "j", "vent": 4, "fenetres": 1, "lampes": [64, 166, 422, 166]}},
+  ville: {"code": "V", "nom": "Ville", "ico": "🏙️", "ciel": [0.04, 0.37], "eau": null, "sol": [0.844, 0.975], "nuit": 1, "anim": {"nuages": "j", "vent": 4, "nuitImg": 1}},
   plage: {"code": "L", "nom": "Plage", "ico": "🏖️", "ciel": [0.05, 0.36], "eau": [0.5, 0.69], "sol": [0.79, 0.975], "nuit": 1, "anim": {"nuages": "c", "vent": 3, "voilier": 122}},
   desert: {"code": "D", "nom": "Désert", "ico": "🏜️", "ciel": [0.05, 0.34], "eau": null, "sol": [0.66, 0.975], "nuit": 1, "effet": "sable", "anim": {"nuages": "b", "vent": 3, "chaleur": 1}},
   marais: {"code": "S", "nom": "Marais", "ico": "🐸", "ciel": [0.1, 0.46], "eau": [0.69, 0.765], "sol": [0.82, 0.975], "nuit": 1, "effet": "lucioles", "anim": {"eau": 0.6, "brume": [0.659, 0.769, 0.596, 0.42], "brumeY": [110, 225]}},
@@ -127,7 +127,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   document.head.appendChild(css);
 
   const M = window.MONDE_DATA, DECORS = window.MONDE_DECORS, CLE = 'roulette_monde';
-  const IMG = n => 'decors/' + n + '.png?v=10';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
+  const IMG = n => 'decors/' + n + '.png?v=11';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
   const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h = (a, b) => a + Math.random() * (b - a), un = t => t[Math.floor(Math.random() * t.length)];
   const num = id => parseInt(id, 10);
@@ -339,7 +339,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   const fond = { champ: { c: [1, 1, 1], v: 0, but: 0, r: 0, x: 0 }, gl: null, tex: {}, pret: null, t: Math.random() * 500, der: 0 };
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = `precision highp float;
-  uniform sampler2D B,K,N; uniform float t,ox,vEau,ombre,chaleur,caust,filante,lave,vNu,pNu,fen,voile,nuit; uniform vec3 plume,amb; uniform vec4 teinte; uniform vec2 astres; uniform float larg,opaque; uniform vec4 champ; uniform vec3 champP; uniform vec4 rais,brume,lamp; uniform vec2 brumeY;
+  uniform sampler2D B,K,N,B2; uniform float nimg; uniform float t,ox,vEau,ombre,chaleur,caust,filante,lave,vNu,pNu,fen,voile,nuit; uniform vec3 plume,amb; uniform vec4 teinte; uniform vec2 astres; uniform float larg,opaque; uniform vec4 champ; uniform vec3 champP; uniform vec4 rais,brume,lamp; uniform vec2 brumeY;
   const vec2 S=vec2(960.,270.);
   float h1(float x){return fract(sin(x*127.1)*43758.5453);} float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -356,14 +356,15 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
     if(eau){ q.x+=floor(sin(p.y*.55+t*1.2*vEau)*2.+sin(p.y*.21-t*.8*vEau+p.x*.03)*1.6+(h1(p.y)-.35)*5.*t*vEau+.5); if(lit(K,q).r<.75) q=p; }
     if(rive&&p.y<185.) q.y+=floor(sin(t*1.1+floor(p.x/60.)*2.)*1.2+.5);                                        // glaçons et nénuphars flottent
     if(rive||(eau&&lit(K,p+vec2(0,4)).r<.75)) q.y+=floor(sin(t*.9+p.x*.025)*1.6+sin(t*.5-p.x*.011)*1.4+.5);   // la vague monte et redescend sur la rive
-    vec3 c=lit(B,q).rgb; float em=0.;                              // em : pixel lumineux, pas assombri la nuit
-    if(k.b>.9){ vec2 n=vec2(mod(p.x-floor(t*vNu),pNu),p.y); vec4 a=lit(N,n); float nu=step(.5,a.a); if(opaque>0.) c=a.rgb;
+    vec3 c=lit(B,q).rgb; float em=0.; float m=nimg*smoothstep(.6,1.,nuit);   // m : part de l'image de nuit peinte (ville)
+    if(m>0.) c=mix(c,lit(B2,q).rgb*min(vec3(1.),amb/vec3(.36,.43,.74)),m);                              // em : pixel lumineux, pas assombri la nuit
+    if(k.b>.9){ if(m<.5){ vec2 n=vec2(mod(p.x-floor(t*vNu),pNu),p.y); vec4 a=lit(N,n); float nu=step(.5,a.a); if(opaque>0.) c=a.rgb;
       c=mix(c,teinte.rgb,teinte.a*floor(smoothstep(0.,125.,p.y)*8.+d)/8.);                                       // horizon du soir, de la nuit et de l'aube
       if(nuit>.6&&h2(p+3.)>.9962&&p.y<120.){ em=1.; c=mix(c,vec3(.95,.97,1.),nuit*(.45+.55*step(.3,fract(h2(p.yx)+t*.25)))); }
       vec2 s1=p-vec2(ox+larg*.3,96.),s2=p-vec2(ox+larg*.72,44.); float r1=length(s1),r2=length(s2);
       if(astres.x>.02){ if(r1<15.){ c=mix(c,vec3(1.,.86,.5),astres.x); em=astres.x; } else c+=vec3(1.,.5,.2)*.5*astres.x*floor(max(0.,1.-r1/58.)*4.+d)/4.; }
       if(astres.y>.02){ if(r2<12.&&length(s2-vec2(5.,-3.))>9.5){ c=mix(c,vec3(1.,.97,.84),astres.y); em=astres.y; } else c+=vec3(.5,.6,.9)*.3*astres.y*floor(max(0.,1.-r2/44.)*4.+d)/4.; }
-      if(opaque<.5&&nu>.5){ c=mix(c,a.rgb*mix(vec3(1.),teinte.rgb+.35,teinte.a*.5),filante>0.?.35+.65*step(.3,fract(h2(n)+t*.3)):1.); if(filante<.5) em=0.; } }
+      if(opaque<.5&&nu>.5){ c=mix(c,a.rgb*mix(vec3(1.),teinte.rgb+.35,teinte.a*.5),filante>0.?.35+.65*step(.3,fract(h2(n)+t*.3)):1.); if(filante<.5) em=0.; } } }
     else if(k.b>.86&&fen>0.){ em=nuit; c=mix(c,vec3(1.,.9,.62)*(.55+.6*dot(c,vec3(.3,.55,.15))),.75*nuit); }    // lampadaires et boutiques : allumés la nuit
     else if(k.b>.4&&fen>0.){ float al=step(fract(k.b*371.3+t*.0008),.24*nuit*nuit); c=mix(c,vec3(1.,.84,.5)*(.5+.7*dot(c,vec3(.3,.55,.15))),.8*al); em=al*.85; }   // vitres : éteintes le jour, environ une sur trois allumée la nuit ; chacune change rarement
     else if(k.b>.4) em=.85,c*=1.+.26*sin(t*1.5+k.b*90.)+.07*sin(t*6.+k.b*200.);                           // lueurs : cristaux, lampes, lune
@@ -385,7 +386,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
         if(abs(u)<60.&&abs(v)<40.) c+=vec3(.3,.1,.02)*floor(max(0.,1.-length(vec2(u,v*1.4))/55.)*(2.6+sin(t*3.)+sin(t*7.3)*.5)+d)/3.; } }
     if(voile>0.){ float u=mod(p.x+t*2.2,620.)-310.,y=p.y-voile-floor(sin(t*1.2)*.8+.5); if(y<=0.&&y>-4.&&abs(u)<7.+y*.9) c=vec3(.5,.26,.16); else if(y<=-4.&&y>-21.){ float s=(y+21.)/17.; if(u>.5&&u<1.5+s*8.) c=vec3(.97,.95,.9); else if(u<-.5&&u>-1.-s*5.5) c=vec3(.88,.36,.3); else if(abs(u)<=.5) c=vec3(.4,.24,.16); } }
     if(filante>0.){float e=floor(t/6.),u=fract(t/6.)*9.; vec2 o=vec2(ox+60.+h1(e)*380.,10.+h1(e+3.)*60.)+vec2(1.,.45)*u*130.,v=p-o; float l=-dot(v,normalize(vec2(1.,.45))),z=abs(v.y-v.x*.45); if(u<1.&&l>0.&&l<46.*sin(u*3.14)&&z<.8&&k.b<.1) c=mix(c,vec3(1.,.95,.9),1.-l/46.);}
-    c*=mix(amb,vec3(1.),em);
+    em=max(em,m); c*=mix(amb,vec3(1.),em);
     if(fen>0.&&nuit>0.){ float g=0.; for(int i=0;i<4;i++){ vec2 L=i==0?lamp.xy:i==1?lamp.zw:i==2?vec2(959.-lamp.x,lamp.y):vec2(959.-lamp.z,lamp.w); vec2 l=vec2(mod(p.x-L.x+480.,960.)-480.,p.y-L.y); g=max(g,max(0.,1.-length(l)/30.)+.8*max(0.,1.-length((l-vec2(0.,60.))*vec2(.55,2.2))/34.)); } c+=vec3(1.,.74,.34)*.55*nuit*floor(g*4.+d)/4.; }   // halo des lampadaires (et de leur reflet dans le miroir)
     gl_FragColor=vec4(c,1.);
   }`;
@@ -399,7 +400,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
       gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      fond.u = n => gl.getUniformLocation(p, n); ['B', 'K', 'N'].forEach((n, i) => gl.uniform1i(fond.u(n), i)); fond.uT = fond.u('t'); fond.uA = fond.u('amb'); fond.uN = fond.u('nuit'); fond.uC = fond.u('teinte'); fond.uS = fond.u('astres'); fond.uL = fond.u('larg'); fond.uP = fond.u('champ'); fond.uQ = fond.u('champP'); fond.amb = null; fond.uO = fond.u('ox'); fond.gl = gl;
+      fond.u = n => gl.getUniformLocation(p, n); ['B', 'K', 'N', 'B2'].forEach((n, i) => gl.uniform1i(fond.u(n), i)); fond.uT = fond.u('t'); fond.uA = fond.u('amb'); fond.uN = fond.u('nuit'); fond.uC = fond.u('teinte'); fond.uS = fond.u('astres'); fond.uL = fond.u('larg'); fond.uP = fond.u('champ'); fond.uQ = fond.u('champP'); fond.amb = null; fond.uO = fond.u('ox'); fond.gl = gl;
     } catch (e) { console.warn('Décor animé indisponible :', e.message); }
     cv.addEventListener('webglcontextlost', () => { fond.gl = null; cv.style.display = 'none'; });
   }
@@ -414,11 +415,11 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   async function fondDecor(d) {
     fond.pret = null; fond.cv.style.display = 'none'; if (!fond.gl) return;
     const A = DECORS[d].anim || {}, j = fond.j = (fond.j || 0) + 1, n = A.nuages || 'b';
-    let T; try { T = await Promise.all([texture(d), texture(d + '_a'), texture('nuages_' + n)]); } catch (e) { return; }
+    let T; try { T = await Promise.all([texture(d), texture(d + '_a'), texture('nuages_' + n), texture(A.nuitImg ? d + '_nuit' : d)]); } catch (e) { return; }
     const gl = fond.gl; if (j !== fond.j || !R || !gl) return;
     T.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     const f = (u, v) => gl.uniform1f(fond.u(u), v);
-    f('vEau', A.eau || 1); f('ombre', A.ombre || 0); f('chaleur', A.chaleur || 0); f('caust', A.caustiques || 0); f('filante', A.filante || 0); f('lave', A.lave || 0); f('opaque', n === 'd' || n === 'e' ? 1 : 0); f('fen', A.fenetres || 0); f('voile', A.voilier || 0);
+    f('vEau', A.eau || 1); f('ombre', A.ombre || 0); f('chaleur', A.chaleur || 0); f('caust', A.caustiques || 0); f('filante', A.filante || 0); f('lave', A.lave || 0); f('opaque', n === 'd' || n === 'e' ? 1 : 0); f('fen', A.fenetres || 0); f('voile', A.voilier || 0); f('nimg', A.nuitImg ? 1 : 0);
     gl.uniform3fv(fond.u('plume'), A.panache || [0, 0, 0]); f('vNu', A.vent || 5); f('pNu', NUEE[n]);
     gl.uniform4fv(fond.u('rais'), A.rais || [0, 0, 0, 0]); gl.uniform4fv(fond.u('lamp'), A.lampes || [0, 0, 0, 0]); gl.uniform4fv(fond.u('brume'), A.brume || [0, 0, 0, 0]); gl.uniform2fv(fond.u('brumeY'), A.brumeY || [0, 1]);
     fond.pret = d; fond.amb = null; lumiere(); fond.der = 0; fondImage(performance.now()); fond.cv.style.display = '';
