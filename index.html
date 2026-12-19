@@ -591,6 +591,7 @@
   html:not(.ov):not(.roue) .duo:not(:has(button:not([hidden]))) { display:none; }
   html:not(.ov):not(.roue) #opts .duo button { flex:1; min-width:0; padding:8px 6px; font-size:11.5px; line-height:1.2; gap:6px; text-align:left; }
   html:not(.ov):not(.roue) #opts .duo button img { width:22px; height:22px; }
+  html:not(.ov):not(.roue) #opts .duo.jm button { padding:10px 6px; font-size:14px; text-align:center; justify-content:center; }
   html:not(.ov):not(.roue) .reg { display:flex; gap:6px; margin-top:auto; padding-top:12px; border-top:1px solid var(--pk-line); }
   html:not(.ov):not(.roue) .reg .themeRow { flex:1; min-width:0; }
   html:not(.ov):not(.roue) .reg #themeSel { height:100%; padding:8px 8px; font-size:12.5px; }
@@ -713,6 +714,7 @@
     <button id="faqBtn"><span class="ti">❓</span>FAQ</button>
   </div>
   <div class="duo"><button id="charmeBtn" hidden></button><button id="oeufBtn" hidden></button></div>
+  <div class="duo jm"><button id="mondeBtn">🌍 Mon monde</button></div>
   <div class="reg">
   <div class="themeRow"><label for="themeSel">🎨 Thème</label>
 <select id="themeSel"><option value="auto">Auto</option><option value="default">Bleu</option><option value="rouge">Rouge</option><option value="vert">Vert</option><option value="violet">Violet</option><option value="jaune">Jaune</option><option value="rose">Rose</option><option value="turquoise">Turquoise</option><option value="shiny">Shiny ✨</option><option value="halloween">Halloween 🎃</option><option value="noel">Noël 🎄</option></select></div>
@@ -1634,6 +1636,7 @@ function recordDex(id, shiny, src) {
   saveDex(); verifierSucces(); if (shiny) majThemeShiny();
   majCharme(); majOvale();
   verifierVerrous();                  // Mew, Celebi, Arceus… peuvent se débloquer
+  verifierDecors();                   // décors de « Mon monde »
   if (!$('dex').classList.contains('hidden')) renderDex();
 }
 let dexPage = 0;
@@ -1809,6 +1812,13 @@ function verifierSucces(silencieux) {      // silencieux : au chargement (pas de
     if (nouveau) { try { localStorage.setItem(SUCCES_KEY, JSON.stringify(succes)); } catch (e) {} }
     if (dexSucces && !$('dex').classList.contains('hidden')) renderSucces();
   }, silencieux ? 0 : 300);
+}
+// décors de « Mon monde » débloqués par ce tirage : une bulle chacun (conditions : CLES dans monde.js)
+let _decorsTimer = null;
+function verifierDecors() {
+  if (CHILD || OV) return;
+  clearTimeout(_decorsTimer);
+  _decorsTimer = setTimeout(() => chargerMonde().then(() => mondeNouveaux().forEach((x, k) => setTimeout(() => toastSucces({ ico: x.ico, nom: x.nom, titre: '🌍 Nouveau décor dans Mon monde !' }), 700 * k)), () => {}), 1200);
 }
 const SUCC_PER = 16;
 let dexGridH = 0;                         // hauteur d'une page du Pokédex (les pages de succès prennent la même)
@@ -2338,6 +2348,7 @@ $('optToggle').onclick = () => $('opts').classList.contains('open') ? closeSheet
 $('sheetBack').onclick = closeSheet;
 spinBtn.onclick = () => { closeSheet(); spin(); };
 addEventListener('keydown', e => {
+  if (window.mondeOuvert && mondeOuvert()) { if (e.key === 'Escape') mondeEchap(); return; }   // « Mon monde » ouvert
   if (!$('mem').classList.contains('hidden')) { if (e.key === 'Escape') closeMem(); return; }  // fenêtre mémoire ouverte
   if (!$('tri').classList.contains('hidden')) { if (e.key === 'Escape') closeTri(); return; }
   if (!$('year').classList.contains('hidden')) { if (e.key === 'Escape') { if (yMonth != null) { yMonth = null; renderYear(); } else closeYear(); } return; }
@@ -3004,6 +3015,17 @@ function twitchInit(clientId, reward) {
 applyTheme();
 fit();
 initFromManifest();
+// ---- « Mon monde » : monde.js n'est chargé qu'à la première ouverture, ou au premier tirage (décors à débloquer) ----
+let _monde = null;
+const chargerMonde = () => _monde || (_monde = new Promise((ok, non) => {
+  const sc = document.createElement('script'); sc.onload = ok; sc.onerror = () => { _monde = null; sc.remove(); non(); };
+  sc.src = 'monde.js?v=' + Math.floor(Date.now() / 600000); document.head.appendChild(sc);   // au plus 10 min de retard après une mise à jour
+}));
+$('mondeBtn').onclick = () => {
+  if (window.ouvrirMonde) return ouvrirMonde();
+  const b = $('mondeBtn'); b.disabled = true; b.textContent = '🌍 Chargement…';
+  chargerMonde().then(() => { b.disabled = false; b.textContent = '🌍 Mon monde'; ouvrirMonde(); }, () => { b.disabled = false; b.textContent = '🌍 Réessayer'; });
+};
 // ---- fin de l'écran de chargement : la roue (ou toutes les roues ×3 / ×6) a affiché ses premiers pokémons ----
 if (!OV) {
   const pretes = () => TRIPLE
