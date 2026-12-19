@@ -16,7 +16,7 @@ window.MONDE_DECORS = {
   banquise: {"code": "B", "nom": "Banquise", "ico": "❄️", "ciel": [0.05, 0.463], "eau": [0.563, 0.719], "sol": [0.8, 0.975], "nuit": 1, "anim": {"nuages": "n", "vent": 4, "ombre": 0.05, "nuitImg": 1, "aurore": 1, "calme": 2}, "effet": "neige"},
   volcan: {"code": "K", "nom": "Volcan", "ico": "🌋", "ciel": [0.05, 0.463], "eau": null, "sol": [0.748, 0.975], "nuit": 0, "effet": "braises", "anim": {"eau": 0.45, "lave": 1, "panache": [240, 56, 8]}},
   mer: {"code": "M", "nom": "Fonds marins", "ico": "🐠", "ciel": null, "eau": [0.12, 0.93], "sol": null, "nuit": 0, "immerge": 1, "anim": {"rais": [0.498, 0.847, 0.941, 0.34], "caustiques": 0.55}, "effet": "bulles"},
-  cimetiere: {"code": "H", "nom": "Cimetière hanté", "ico": "👻", "ciel": [0.08, 0.5], "eau": null, "sol": [0.79, 0.975], "nuit": 0, "effet": "feuxfollets", "phase": "n", "anim": {"brume": [0.541, 0.471, 0.722, 0.45], "brumeY": [130, 262]}},
+  cimetiere: {"code": "H", "nom": "Cimetière hanté", "ico": "👻", "ciel": [0.05, 0.496], "eau": null, "sol": [0.844, 0.975], "nuit": 0, "effet": "feuxfollets", "phase": "n", "anim": {"brume": [0.604, 0.659, 0.878, 0.4], "brumeY": [185, 262], "vent": 3}},
   espace: {"code": "E", "nom": "Espace", "ico": "🌌", "ciel": [0.1, 0.72], "eau": null, "sol": [0.84, 0.975], "nuit": 0, "effet": "asteroides", "anim": {"filante": 1, "brume": [0.541, 0.267, 0.408, 0.22], "brumeY": [10, 200], "nuages": "f", "vent": 4}}
 };
 // Biomes de chaque pokémon (numéro:lettres). Un pokémon n'apparaît QUE dans ses biomes (et dans le « Monde ouvert », code *, ouvert à tous). Pour en changer un, modifier ses lettres :
@@ -126,7 +126,7 @@ window.MONDE_HABITATS_FORMES = {"0019 - rattata d'alola.gif":"V","0020 - rattata
   document.head.appendChild(css);
 
   const M = window.MONDE_DATA, DECORS = window.MONDE_DECORS, CLE = 'roulette_monde';
-  const IMG = n => 'decors/' + n + '.png?v=28';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
+  const IMG = n => 'decors/' + n + '.png?v=29';                                  // augmenter v quand un décor change (sinon l'ancien reste en cache quelques heures)
   const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h = (a, b) => a + Math.random() * (b - a), un = t => t[Math.floor(Math.random() * t.length)];
   const num = id => parseInt(id, 10);
