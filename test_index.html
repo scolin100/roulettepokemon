@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roulette (TEST)</title>
+<title>La Roulette Pokémon (TEST)</title>
+<meta name="description" content="Fais tourner la roue et attrape les 1025 Pokémon : Pokédex, shinys, méga-évolutions, Gigamax, mini-jeux et ton propre monde animé.">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="La Roulette Pokémon"><meta property="og:title" content="La Roulette Pokémon"><meta property="og:description" content="Fais tourner la roue et attrape les 1025 Pokémon : Pokédex, shinys, méga-évolutions, Gigamax, mini-jeux et ton propre monde animé.">
+<meta property="og:url" content="https://laroulettepokemon.stream/"><meta property="og:image" content="https://laroulettepokemon.stream/icone.png"><meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -353,6 +358,7 @@
     .modal { align-items:stretch; padding:max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
     .box, .box.wide { width:100%; height:100%; max-height:none; padding:12px; gap:8px; min-height:0; }
     .mhead button { padding:10px 14px; }
+    #faqBody, #deblList { flex:1; min-height:0; max-height:none; }
     .mfoot { flex-wrap:wrap; gap:8px; }
     .htabs button, .tabs button { padding:10px 6px; font-size:14px; }
     /* Pokédex : entête et pagination fixes, seule la grille défile */
@@ -1076,13 +1082,14 @@ const poidsTirage = e => { if (window.__OVL) return 1; const n = fileInfo(e).n; 
 function sample(arr, n) {
   return arr.map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, poidsTirage(e))), e]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
 }
+const IMG_MAX = 20000;   // une image qui ne répond pas est abandonnée après 20 s (sinon la roue resterait bloquée sur « chargement »)
 function loadEntry(entry) {
   return new Promise(res => {
     let src = entry.src;
     if (entry.file) { src = URL.createObjectURL(entry.file); objectUrls.push(src); }
     const img = new Image();
     img.onload = () => res({ name: entry.name, src, entry, nw: img.naturalWidth, nh: img.naturalHeight });
-    img.onerror = () => res(null);
+    img.onerror = () => res(null); setTimeout(() => res(null), IMG_MAX);
     img.src = src;
   });
 }
@@ -1095,7 +1102,7 @@ const SHINY_MAP = {};
 const ALT_SHINY_MAP = {};   // shiny des formes alternatives (liste_formes.js)
 (window.POKEMON_FORMES_SHINY_LIST || []).forEach(n => { if (IMG_RE.test(n)) ALT_SHINY_MAP[cleanName(n).replace(SHINY_RE, '').toLowerCase()] = n; });
 function tryImg(src) {
-  return new Promise(res => { const i = new Image(); i.onload = () => res({ src, nw: i.naturalWidth, nh: i.naturalHeight }); i.onerror = () => res(null); i.src = src; });
+  return new Promise(res => { const i = new Image(); i.onload = () => res({ src, nw: i.naturalWidth, nh: i.naturalHeight }); i.onerror = () => res(null); setTimeout(() => res(null), IMG_MAX); i.src = src; });
 }
 async function loadShiny(entry) {
   if (!entry || entry.file) return null;
@@ -1603,6 +1610,11 @@ function burst() {
   })(performance.now());
 }
 
+// plusieurs onglets ouverts : la version enregistrée est relue avant chaque ajout, pour ne jamais effacer ce qu'un autre onglet a gagné
+function relire(k, actuel) {
+  try { const v = localStorage.getItem(k), o = v == null ? null : JSON.parse(v); if (o && typeof o === 'object' && Array.isArray(o) === Array.isArray(actuel)) return o; } catch (e) {}
+  return actuel;
+}
 // ---- historique des tirages (conservé entre les visites) ----
 const HIST_KEY = 'roulette_historique', HIST_MAX = 200;
 let history = [];
@@ -1636,6 +1648,7 @@ try { const d = JSON.parse(localStorage.getItem(MDEX_KEY) || '{}'); if (d && typ
 function saveMegaDex() { try { localStorage.setItem(MDEX_KEY, JSON.stringify(megaDex)); } catch (e) {} }
 function recordMegaDex(id, shiny, src) {
   if (!id) return;
+  megaDex = relire(MDEX_KEY, megaDex);
   const d = megaDex[id] || (megaDex[id] = { n: 0, s: 0, t: Date.now() });   // t : date de la 1re capture
   if (shiny) { d.s++; if (src) d.f = src; if (!d.ts) d.ts = Date.now(); } else d.n++;
   saveMegaDex(); verifierSucces(); if (shiny) majThemeShiny();
@@ -1644,6 +1657,7 @@ function recordMegaDex(id, shiny, src) {
 }
 function recordDex(id, shiny, src) {
   if (!id) return;
+  dex = relire(DEX_KEY, dex);
   const d = dex[id] || (dex[id] = { n: 0, s: 0, t: Date.now() });   // t : date de la 1re capture, ts : 1er shiny
   if (shiny) { d.s++; if (src) d.f = src; if (!d.ts) d.ts = Date.now(); } else d.n++;
   try {                                            // série de tirages sans shiny (succès « Malchanceux »)
@@ -1670,6 +1684,7 @@ const typesDe = e => { const T = window.POKEMON_TYPES || {}; return T[e.id] || (
 const MYTHIQUES = new Set([151, 251, 385, 386, 489, 490, 491, 492, 493, 494, 647, 648, 649, 719, 720, 721, 801, 802, 807, 808, 809, 893, 1025]);
 const estLegendaire = e => { const n = fileInfo(e).n; return n != null && LEGENDAIRES.has(n); };
 // ---- fiche d'un pokémon ----
+const echap = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');   // texte venant d'une sauvegarde : jamais interprété comme du HTML
 function ouvrirFiche(e, d) {
   const T = typesDe(e), n = (e.name.match(/^\s*(\d+)/) || [])[1] || '?', num = +n;
   $('ficheTitre').textContent = '#' + n + ' · ' + dexPretty(e.name);
@@ -1678,9 +1693,9 @@ function ouvrirFiche(e, d) {
   const date = t => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'avant le suivi des dates';
   const reg = regionDe(e), REGN = { kanto: 'Kanto', johto: 'Johto', hoenn: 'Hoenn', sinnoh: 'Sinnoh', unys: 'Unys', kalos: 'Kalos', alola: 'Alola', galar: 'Galar', hisui: 'Hisui', paldea: 'Paldea' };
   let h = '<div class="fimgs"><div class="fimg" style="background:' + fond + '"><img src="' + dexImg(e) + '" alt=""><span>Normal</span></div>';
-  if (d.s && d.f) h += '<div class="fimg sh" style="background:' + fond + '"><img src="' + d.f + '" alt=""><span>✨ Shiny</span></div>';
+  if (d.s && d.f) h += '<div class="fimg sh" style="background:' + fond + '"><img src="' + echap(d.f) + '" alt=""><span>✨ Shiny</span></div>';
   h += '</div><div class="ftypes">' + T.map(t => '<span class="ftype" style="background:' + TYPE_COUL[t] + '">' + TYPE_FR[t] + '</span>').join('') + '</div>';
-  h += '<div class="finfo"><b>Obtenu</b><span>×' + (d.n + d.s) + (d.s ? ' (dont ✨ ' + d.s + ' shiny)' : '') + '</span>';
+  h += '<div class="finfo"><b>Obtenu</b><span>×' + (+d.n + +d.s) + (d.s ? ' (dont ✨ ' + +d.s + ' shiny)' : '') + '</span>';
   h += '<b>1re capture</b><span>' + date(d.t) + '</span>';
   if (d.s) h += '<b>1er shiny</b><span>' + date(d.ts) + '</span>';
   if (reg && !$('dexMega').checked) h += '<b>Région</b><span>' + (REGN[reg] || reg) + '</span>';
@@ -1823,7 +1838,7 @@ function verifierSucces(silencieux) {      // silencieux : au chargement (pas de
   if (CHILD || !fullList.length) return;
   clearTimeout(_succesTimer);
   _succesTimer = setTimeout(() => {
-    let nouveau = false, k = 0;
+    let nouveau = false, k = 0; succes = relire(SUCCES_KEY, succes);
     etatSucces().forEach(x => {
       if (x.ok && !succes[x.id]) { succes[x.id] = Date.now(); nouveau = true; if (!silencieux && !OV) setTimeout(() => toastSucces(x), 400 + 700 * k++); }
     });
@@ -2103,7 +2118,7 @@ function renderFaq() {
     h += '<div class="fqp" data-n="' + sansAccent(nomP(base)) + ' ' + fileInfo(base).n + '"><h4>#' + String(fileInfo(base).n).padStart(4, '0') + ' ' + nomP(base) + '</h4>' + lignes + '</div>';
   });
   h += '</div><p>Les pourcentages des méga-évolutions et Gigamax (↳) s\'appliquent quand la forme indiquée sort.</p></details>';
-  h += '<details><summary>🔓 Pokémons à débloquer</summary><p>Certains pokémons et formes ne sortent qu\'une fois une condition remplie (Mew : Pokédex de Kanto complet, Kyurem Noir : Kyurem + Reshiram + Zekrom…). La liste complète, avec l\'avancée de chaque tâche, est dans le bouton « 🔓 Pokémons à débloquer ».</p></details>';
+  h += '<details><summary>🔓 Pokémons à débloquer</summary><p>Certains pokémons et formes ne sortent qu\'une fois une condition remplie (Mew : Pokédex de Kanto complet, Kyurem Noir : Kyurem + Zekrom…). La liste complète, avec l\'avancée de chaque tâche, est dans le bouton « 🔓 Pokémons à débloquer ».</p></details>';
   $('faqBody').innerHTML = h;
   $('faqSearch').oninput = () => { const q = sansAccent($('faqSearch').value.trim()); document.querySelectorAll('#faqGrid .fqp').forEach(x => x.style.display = !q || x.dataset.n.includes(q) ? '' : 'none'); };
 }
@@ -2310,10 +2325,10 @@ function addHistory(win) {
   if (win.entry) recordDex(win.entry.id, SHINY_RE.test(win.name), win.shiny && !win.mega ? win.src : (win.shiny ? win._baseSrc || null : null));
   if (win.mega) recordMegaDex(win.mega.entry.id, !!win.mega.shiny, win.mega.shiny ? win.mega.src : null);
   const rec = { n: (win.mega || win).name, t: Date.now() };
-  history.unshift(rec);
+  history = relire(HIST_KEY, history); history.unshift(rec);
   if (history.length > HIST_MAX) history.length = HIST_MAX;
   saveHist();
-  if (SHINY_RE.test(rec.n)) { shinyHist.unshift(rec); if (shinyHist.length > SHINY_MAX) shinyHist.length = SHINY_MAX; saveShinyHist(); }
+  if (SHINY_RE.test(rec.n)) { shinyHist = relire(SHINY_KEY, shinyHist); shinyHist.unshift(rec); if (shinyHist.length > SHINY_MAX) shinyHist.length = SHINY_MAX; saveShinyHist(); }
   if (!$('hist').classList.contains('hidden')) renderHist();
 }
 function fmtDate(t) {
@@ -2371,6 +2386,7 @@ spinBtn.onclick = () => { closeSheet(); spin(); };
 addEventListener('keydown', e => {
   if (window.mondeOuvert && mondeOuvert()) { if (e.key === 'Escape') mondeEchap(); return; }   // « Mon monde » ouvert
   if (window.jeuxOuvert && jeuxOuvert()) { if (e.key === 'Escape') jeuxEchap(); return; }      // mini-jeux ouverts
+  for (const i of ['fiche', 'faq', 'debl', 'cible']) if (!$(i).classList.contains('hidden')) { if (e.key === 'Escape') $(i).classList.add('hidden'); return; }   // la fiche d'abord : elle s'ouvre par-dessus le Pokédex
   if (!$('mem').classList.contains('hidden')) { if (e.key === 'Escape') closeMem(); return; }  // fenêtre mémoire ouverte
   if (!$('tri').classList.contains('hidden')) { if (e.key === 'Escape') closeTri(); return; }
   if (!$('year').classList.contains('hidden')) { if (e.key === 'Escape') { if (yMonth != null) { yMonth = null; renderYear(); } else closeYear(); } return; }
@@ -2378,7 +2394,7 @@ addEventListener('keydown', e => {
   if (!$('dex').classList.contains('hidden')) { if (e.key === 'Escape') closeDex(); return; }
   if (!$('hist').classList.contains('hidden')) { if (e.key === 'Escape') closeHist(); return; } // fenêtre historique ouverte
   if (e.code === 'Space') { e.preventDefault(); if (!spinBtn.disabled) spin(); }
-  if (e.key.toLowerCase() === 'h') { $('panel').classList.toggle('hidden'); fit(); }
+  if ((e.key || '').toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) { $('panel').classList.toggle('hidden'); fit(); }
 });
 // bulles qui montent doucement dans le fond
 // ---- tri par génération ----
@@ -2936,14 +2952,26 @@ if (TRIPLE) {
 }
 // ---- une des 3 roues : se met à jour quand le parent change le tri, la mémoire ou le thème ----
 if (CHILD && _QS.get('fade') === '1') document.documentElement.classList.add('fade');
+const PREF = window.__TOUT ? 'test_' : '';   // version de test : mémoire « test_roulette_… »
 if (CHILD) {
   addEventListener('storage', e => {
-    if (e.key === MEM_KEY) { removed.clear(); loadRemoved().forEach(x => removed.add(x)); refreshAfterMem(); }
-    else if (e.key === TRI_KEY) { try { const t = JSON.parse(e.newValue || 'null'); if (t) tri = Object.assign({ gens: [], formGen: 'form' }, t); } catch (err) {} refreshAfterMem(); }
-    else if (e.key === THEME_KEY) { themeChoice = e.newValue || 'auto'; applyTheme(); }
-    else if (e.key === DEX_KEY) { try { dex = JSON.parse(e.newValue || '{}') || {}; } catch (err) {} verifierVerrous(); }   // Pokédex mis à jour par la page principale
+    if (e.key === PREF + MEM_KEY) { removed.clear(); loadRemoved().forEach(x => removed.add(x)); refreshAfterMem(); }
+    else if (e.key === PREF + TRI_KEY) { try { const t = JSON.parse(e.newValue || 'null'); if (t) tri = Object.assign({ gens: [], formGen: 'form' }, t); } catch (err) {} refreshAfterMem(); }
+    else if (e.key === PREF + THEME_KEY) { themeChoice = e.newValue || 'auto'; applyTheme(); }
+    else if (e.key === PREF + DEX_KEY) { try { dex = JSON.parse(e.newValue || '{}') || {}; } catch (err) {} verifierVerrous(); }   // Pokédex mis à jour par la page principale
   });
 }
+// ---- site ouvert dans plusieurs onglets : ce qu'un autre onglet enregistre est repris ici ----
+if (!CHILD && !OV) addEventListener('storage', e => {
+  const lu = vide => { try { return JSON.parse(localStorage.getItem(e.key.slice(PREF.length)) || 'null') || vide; } catch (err) { return vide; } }, ouvert = i => !$(i).classList.contains('hidden');
+  if (e.key === PREF + DEX_KEY) { dex = lu({}); verifierVerrous(); majCharme(); majOvale(); }
+  else if (e.key === PREF + MDEX_KEY) { megaDex = lu({}); verifierVerrous(); }
+  else if (e.key === PREF + SUCCES_KEY) succes = lu({});
+  else if (e.key === PREF + HIST_KEY) history = lu([]);
+  else if (e.key === PREF + SHINY_KEY) shinyHist = lu([]);
+  else return;
+  if (ouvert('dex')) renderDex(); if (ouvert('hist')) renderHist();
+});
 function twitchInit(clientId, reward) {
   let chatMissing = false;
   const CHAT = OV_P.get('chat') === '1';          // envoie aussi « pseudo a tiré pokémon » dans le tchat Twitch

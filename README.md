@@ -63,8 +63,7 @@ Exemple : `file:///D:/scene%20OBS/roulette/index.html?overlay&cache=1&duree=8`
 | `auto=1` | Lance **un** tirage automatique 1 seconde après le chargement |
 | `boucle=1` | Avec `auto`, relance le tirage en boucle |
 | `gen=1,2,7` | Limite aux générations indiquées |
-| `champions=1` | Filtre Pokémon Champions, règlement M-C (sans Méga). `champions=ma` : règlement M-A (premier format) ; `champions=mb` : règlement M-B ; `champions=md` : règlement M-D (en cours depuis le 2 décembre 2026) ; on peut en combiner plusieurs (`champions=mc,mb`) |
-| `retirer=1` | Un Pokémon tiré ne ressort plus |
+| `champions=1` | Filtre Pokémon Champions, règlement M-C (seules les méga autorisées par le règlement peuvent sortir). `champions=ma` : règlement M-A (premier format) ; `champions=mb` : règlement M-B ; `champions=md` : règlement M-D (en cours depuis le 2 décembre 2026) ; on peut en combiner plusieurs (`champions=mc,mb`) |
 | `son=1` | Active le son (coupé par défaut) |
 | `theme=rouge` | Thème : `default`, `rouge`, `vert`, `violet`, `jaune`, `rose`, `turquoise` |
 | `fond=vert` | Fond uni : `vert`, `bleu`, `noir`, `blanc`, un code hexa (`ff00ff`) ou `theme` (fond animé) |

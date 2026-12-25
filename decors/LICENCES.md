@@ -10,7 +10,6 @@ Tous les éléments repris viennent de packs sous licence **CC0 1.0** (domaine p
 | mer | [Underwater Diving Pack](https://opengameart.org/content/underwater-diving-pack) | ansimuz |
 | grotte | [Warped: Super Grotto Escape Pack](https://opengameart.org/content/warped-super-grotto-escape-pack) | ansimuz |
 | crepuscule | [Mountain at Dusk Background](https://opengameart.org/content/mountain-at-dusk-background) | ansimuz |
-| automne | [Forest Background](https://opengameart.org/content/forest-background) | ansimuz |
 | banquise | [Ice planet landscape](https://opengameart.org/content/ice-planet-landscape-layered-looping) | Reemax |
 | desert | [Rocky desert landscape](https://opengameart.org/content/rocky-desert-landscape-layered-looping) | Emcee Flesher |
 | ville (ciel et gratte-ciel) | [Urban Landscape](https://opengameart.org/content/urban-landscape) | ansimuz |
@@ -21,7 +20,6 @@ Tous les éléments repris viennent de packs sous licence **CC0 1.0** (domaine p
 | montagne | [Pixel Art Mountains Parallax](https://opengameart.org/content/pixel-art-mountains-parallax) | DustDFG |
 | volcan | entièrement dessiné pour ce site | — |
 | ouvert, nuages_g | Image générée pour ce site (OpenAI gpt-image, décembre 2026), recadrée et mise en boucle | La Roulette Pokémon |
-| nuages_a, nuages_b | Pixel Art Mountains Parallax (voir « montagne ») | DustDFG |
-| nuages_c, nuages_d, nuages_e, nuages_f | Warped Ocean View, Urban Landscape, Magical Road, Space Background (voir plus haut) | ansimuz |
+| nuages_b | Pixel Art Mountains Parallax (voir « montagne ») | DustDFG |
 
 Les fichiers `<décor>_a.png` sont des cartes d'animation faites pour ce site (eau, vent, ciel, lumières) : ils ne s'affichent pas tels quels.

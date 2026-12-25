@@ -45,17 +45,22 @@
   function lire() {
     let s = {}; try { s = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) {}
     if (s.jour !== jourLocal()) { s.jour = jourLocal(); s.defis = {}; s.boosts = {}; }
-    s.defis = s.defis || {}; s.boosts = s.boosts || {}; s.stats = s.stats || {}; return s;
+    s.defis = s.defis || {}; s.boosts = s.boosts || {}; s.stats = s.stats || {};
+    for (const k in s.stats) s.stats[k] = +s.stats[k] || 0;                 // des nombres seulement, même si la sauvegarde restaurée a été trafiquée
+    return s;
   }
   function maj(f) { const s = lire(); f(s); try { localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} return s; }
+  // défi commencé avant minuit et fini après : c'était celui d'hier, il ne compte ni ne donne de boost pour le nouveau jour
+  let jourDefi = null; const perime = () => jourDefi !== jourLocal();
+  function majDefi(f) { if (!perime()) maj(f); }
   // Pokémon du jour de chaque jeu (le même pour tout le monde)
-  function duJour(jeu) { return un(P.filter(e => !SANS_SHINY.has(num(e)) && (jeu !== 'chaine' || sortants(e))), rngDe(jourLocal() + '|' + jeu)); }
+  function duJour(jeu) { jourDefi = jourLocal(); return un(P.filter(e => !SANS_SHINY.has(num(e)) && (jeu !== 'chaine' || sortants(e))), rngDe(jourLocal() + '|' + jeu)); }
   function gagner(jeu, e) {
-    if (lire().boosts[jeu]) return;
+    if (perime() || lire().boosts[jeu]) return;
     maj(s => { s.boosts[jeu] = e.id; });
     toastSucces({ ico: '<img src="' + imgS(e) + '" alt="" style="width:48px;height:48px;object-fit:contain;image-rendering:pixelated">', titre: '✨ Boost shiny jusqu’à minuit', nom: nom(e) + ' : 4 fois plus souvent shiny' });
   }
-  const gain = e => '<p class="jxGain">✨ Récompense : <b>' + esc(nom(e)) + '</b> est 4 fois plus souvent shiny à la roulette jusqu’à minuit.</p>';
+  const gain = e => perime() ? '<p class="jxGain">Minuit est passé : ce défi était celui d’hier. Un nouveau t’attend !</p>' : '<p class="jxGain">✨ Récompense : <b>' + esc(nom(e)) + '</b> est 4 fois plus souvent shiny à la roulette jusqu’à minuit.</p>';
   function resultat(e, ok, titre, texte, boutons, shiny) {
     return '<div class="jxRes' + (ok ? ' ok' : '') + '"><img src="' + (shiny ? imgS(e) : img(e)) + '" alt=""><div><b>' + titre + '</b>' + (texte ? '<p>' + texte + '</p>' : '') + (boutons ? '<div class="jxBtns">' + boutons + '</div>' : '') + '</div></div>';
   }
@@ -276,7 +281,7 @@
       if (fini || !g || essais.includes(g)) return;
       essais.push(g); inp.value = ''; sug.textContent = ''; L = [];
       const ok = g === rep;
-      if (defi) maj(s => { s.defis.pokedle = { essais: essais.map(x => x.id), fini: ok ? 1 : 0 }; });
+      if (defi) majDefi(s => { s.defis.pokedle = { essais: essais.map(x => x.id), fini: ok ? 1 : 0 }; });
       lignes(true); apresEssai();
       if (ok) { fini = true; if (defi) gagner('pokedle', rep); tard(() => finir(true), 1000); } else inp.focus();
     }
@@ -368,7 +373,7 @@
     });
     function bilan(choix, nouveau) {
       const ok = choix === dj.id;
-      if (nouveau) { maj(s => { s.defis.qui = { choix, fini: 1 }; }); if (ok) gagner('qui', dj); }
+      if (nouveau) { majDefi(s => { s.defis.qui = { choix, fini: 1 }; }); if (ok) gagner('qui', dj); }
       const e = P.find(x => x.id === choix);
       $j('quiFin').innerHTML = resultat(dj, ok, ok ? 'Bien vu, c’était ' + esc(nom(dj)) + ' !' : 'Raté, c’était ' + esc(nom(dj)) + '.',
         (ok ? gain(dj).replace(/^<br>/, '') : 'Tu avais choisi ' + esc(e ? nom(e) : '?') + '. Nouveau défi demain, et la partie libre pour s’entraîner !'), '<button class="pri" id="quiLibre">Partie libre</button>');
@@ -486,7 +491,7 @@
       $j('chRes').innerHTML = res.map((e, k) => '<button class="chCarte' + (slots.includes(e) ? ' pris' : '') + '" data-k="' + k + '"' + (slots.includes(e) || fini ? ' disabled' : '') + '><img src="' + img(e) + '" alt=""><small>' + esc(nom(e)) + '</small><span class="chTypes">' + types(e).map(pastille).join('') + '</span></button>').join('');
       if (nb === n && !fini) {
         fini = true; document.querySelectorAll('#chRes button').forEach(b => b.disabled = true);
-        if (defi) { const neuf = !lire().boosts.chaine; maj(s => { s.defis.chaine = { sol: slots.map(e => e.id) }; }); if (neuf) gagner('chaine', p0); }
+        if (defi) { const neuf = !lire().boosts.chaine; majDefi(s => { s.defis.chaine = { sol: slots.map(e => e.id) }; }); if (neuf) gagner('chaine', p0); }
         else maj(s => { s.stats.chaines = (s.stats.chaines || 0) + 1; });
         $j('chFin').innerHTML = resultat(p0, true, 'Boucle fermée, ' + esc(nom(p0)) + ' est purifié !', defi ? gain(p0) : 'Chaînes réussies en partie libre : ' + lire().stats.chaines + '.', defi ? '<button class="pri" id="chLibre">Partie libre</button>' : '<button class="pri" id="chRe2">Nouvelle chaîne</button>');
         const b = $j('chLibre') || $j('chRe2'); b.onclick = () => chaine(false, defi ? undefined : n);
